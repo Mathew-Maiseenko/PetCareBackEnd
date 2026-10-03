@@ -17,7 +17,6 @@ import java.time.LocalTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -30,7 +29,6 @@ import org.hibernate.annotations.CreationTimestamp;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@EqualsAndHashCode(of = "id")
 public class Notification {
 
     @Id
@@ -41,7 +39,7 @@ public class Notification {
     @JoinColumn(name = "user_id")
     private User user;
 
-    @Column(name = "is_read", nullable = false, columnDefinition = "boolean default false")
+    @Column(name = "is_read", nullable = false)
     private boolean isRead;
 
     @Enumerated(EnumType.STRING)

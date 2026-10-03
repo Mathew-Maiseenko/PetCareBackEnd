@@ -7,9 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
 
-    Optional<User> findByEmail(String email);
+    Optional<User> findByTelephone(String telephone);
 
-    Optional<User> findByTelephone(String phone);
-
-    boolean existsByEmail(String email);
+    boolean existsByTelephone(String telephone);
 }

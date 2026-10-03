@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -21,7 +20,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@EqualsAndHashCode(of = "id")
 public class Banner {
 
     @Id
@@ -31,6 +29,7 @@ public class Banner {
     @Column(name = "image_url")
     private String imageUrl;
 
-    @Column(name = "is_active", nullable = false, columnDefinition = "boolean default true")
-    private boolean isActive;
+    @Builder.Default
+    @Column(name = "is_active", nullable = false)
+    private boolean isActive = true;
 }
