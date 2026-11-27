@@ -35,7 +35,7 @@ public class DataInitializer implements CommandLineRunner {
         User user = User.builder()
                 .telephone("79991234567")
                 .country("Россия")
-                .name("Иван Тестов")
+                .name("Test")
                 .password(passwordEncoder.encode("Test1234!"))
                 .role(UserRole.PET_OWNER)
                 .build();
