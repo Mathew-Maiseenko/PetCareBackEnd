@@ -39,6 +39,10 @@ public class Notification {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @ManyToOne
+    @JoinColumn(name = "booking_id")
+    private Booking booking;
+
     @Column(name = "is_read", nullable = false)
     private boolean isRead;
 

@@ -48,6 +48,9 @@ public class User {
 
     private String avatar;
 
+    @Column(name = "birth_date")
+    private String birthDate;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;

@@ -8,6 +8,7 @@ import com.example.petcare.entity.ZooNurse;
 import com.example.petcare.entity.enums.UserRole;
 import com.example.petcare.repository.UserRepository;
 import java.math.BigDecimal;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,7 +36,7 @@ public class DataInitializer implements CommandLineRunner {
         User user = User.builder()
                 .telephone("79991234567")
                 .country("Россия")
-                .name("Test")
+                .name("Test1234!")
                 .password(passwordEncoder.encode("Test1234!"))
                 .role(UserRole.PET_OWNER)
                 .build();
@@ -56,7 +57,7 @@ public class DataInitializer implements CommandLineRunner {
         User user = User.builder()
                 .telephone("79997654321")
                 .country("Россия")
-                .name("Мария Ситтер")
+                .name("Mathew")
                 .password(passwordEncoder.encode("Test1234!"))
                 .role(UserRole.ZOO_NURSE)
                 .build();
@@ -66,6 +67,11 @@ public class DataInitializer implements CommandLineRunner {
                 .experienceYears(2)
                 .price(BigDecimal.valueOf(1500))
                 .hasEducation(true)
+                .description("Забочусь о питомцах, выгул и кормление по режиму.")
+                .city("Москва")
+                .rating(BigDecimal.valueOf(4.8))
+                .reviewsCount(12)
+                .services(List.of("Выгул", "Кормление", "Ночёвка"))
                 .build();
         user.setNurseProfile(nurse);
         userRepository.save(user);
@@ -85,6 +91,10 @@ public class DataInitializer implements CommandLineRunner {
                 .address("г. Минск, ул. Примерная, 10")
                 .worksByContract(true)
                 .price(BigDecimal.valueOf(2000))
+                .description("Передержка с заботой и ежедневными прогулками.")
+                .city("Минск")
+                .rating(BigDecimal.valueOf(4.5))
+                .reviewsCount(8)
                 .build();
         user.setHotelProfile(hotel);
         userRepository.save(user);
