@@ -1,11 +1,8 @@
 package com.example.petcare.config;
 
-import com.example.petcare.entity.Pet;
-import com.example.petcare.entity.PetOwner;
-import com.example.petcare.entity.User;
-import com.example.petcare.entity.ZooHotel;
-import com.example.petcare.entity.ZooNurse;
+import com.example.petcare.entity.*;
 import com.example.petcare.entity.enums.UserRole;
+import com.example.petcare.repository.BannerRepository;
 import com.example.petcare.repository.UserRepository;
 import java.math.BigDecimal;
 import java.util.List;
@@ -20,6 +17,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final BannerRepository bannerRepository;
 
     @Override
     public void run(String... args) {
@@ -30,6 +28,7 @@ public class DataInitializer implements CommandLineRunner {
         createOwner();
         createNurse();
         createHotel();
+        createBanners();
     }
 
     private void createOwner() {
@@ -98,5 +97,22 @@ public class DataInitializer implements CommandLineRunner {
                 .build();
         user.setHotelProfile(hotel);
         userRepository.save(user);
+    }
+
+    private void createBanners() {
+        if (bannerRepository.count() == 0) {
+            bannerRepository.save(Banner.builder()
+                    .imageUrl("banner2.jpg")
+                    .isActive(true)
+                    .build());
+            bannerRepository.save(Banner.builder()
+                    .imageUrl("banner.jpg")
+                    .isActive(true)
+                    .build());
+            bannerRepository.save(Banner.builder()
+                    .imageUrl("banner3.jpg")
+                    .isActive(true)
+                    .build());
+        }
     }
 }
