@@ -1,17 +1,21 @@
 package com.example.petcare.master;
 
 import com.example.petcare.entity.User;
+import com.example.petcare.master.dto.MasterDetailsResponse;
 import com.example.petcare.master.dto.MasterResponse;
 import com.example.petcare.master.dto.MasterSearchResponse;
 import com.example.petcare.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -123,5 +127,37 @@ public class MasterService {
             result.sort(Comparator.comparing(MasterSearchResponse::getRating).reversed());
         }
         return result;
+    }
+
+    @Transactional(readOnly = true)
+    public MasterDetailsResponse getMasterDetails(UUID masterId) {
+        User user = userRepository.findById(masterId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Master not found"));
+        String name = user.getName();
+        String description = null;
+        BigDecimal rating = BigDecimal.ZERO;
+        BigDecimal price = null;
+        String city = null;
+        List<String> services = null;
+        if (user.getNurseProfile() != null) {
+            name = user.getName();
+            description = user.getNurseProfile().getDescription();
+            rating = user.getNurseProfile().getRating();
+            price = user.getNurseProfile().getPrice();
+            city = user.getNurseProfile().getCity();
+            if (user.getNurseProfile().getServices() != null) {
+                services = new ArrayList<>(user.getNurseProfile().getServices());
+            }
+        }
+        else if (user.getHotelProfile() != null) {
+            name = user.getHotelProfile().getHotelName();
+            description = user.getHotelProfile().getDescription();
+            rating = user.getHotelProfile().getRating();
+            price = user.getHotelProfile().getPrice();
+            city = user.getHotelProfile().getCity();
+        }
+        else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User is not a master");
+        }
+        return new MasterDetailsResponse(user.getId(), name, user.getAvatar(), user.getRole(), description, rating, price, city, user.getTelephone(), services);
     }
 }
