@@ -1,0 +1,46 @@
+package com.example.petcare.calendar;
+
+import com.example.petcare.calendar.dto.BusyDayResponse;
+import com.example.petcare.entity.MasterEvent;
+import com.example.petcare.repository.MasterEventRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class CalendarService {
+    private final MasterEventRepository eventRepository;
+
+    @Transactional(readOnly = true)
+    public List<BusyDayResponse> getBusyDays(UUID masterId, String from, String to) {
+        List<BusyDayResponse> result = new ArrayList<>();
+        List<MasterEvent> allEvents = eventRepository.findAll();
+        LocalDate fromDate = LocalDate.parse(from);
+        LocalDate toDate = LocalDate.parse(to);
+        for (MasterEvent event : allEvents) {
+            if (event.getMaster() != null && event.getMaster().getId().equals(masterId)) {
+                LocalDate eventDate = event.getDate();
+                if (!eventDate.isBefore(fromDate) && !eventDate.isAfter(toDate)) {
+                    String dateStr = eventDate.toString();
+                    boolean exists = false;
+                    for (BusyDayResponse bd : result) {
+                        if (bd.getDate().equals(dateStr)) {
+                            exists = true;
+                            break;
+                        }
+                    }
+                    if (!exists) {
+                        result.add(new BusyDayResponse(dateStr));
+                    }
+                }
+            }
+        }
+        return result;
+    }
+}
