@@ -4,6 +4,7 @@ import com.example.petcare.booking.dto.BookingRequest;
 import com.example.petcare.booking.dto.BookingResponse;
 import com.example.petcare.entity.Booking;
 import com.example.petcare.entity.User;
+import com.example.petcare.entity.enums.BookingStatus;
 import com.example.petcare.repository.BookingRepository;
 import com.example.petcare.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,10 +33,18 @@ public class BookingService {
         booking.setOwner(owner.getOwnerProfile());
         booking.setDate(LocalDate.parse(request.getDate()));
         booking.setAllDay(request.getAllDay());
-        booking.setStartTime(LocalTime.parse(request.getStartTime()));
-        booking.setEndTime(LocalTime.parse(request.getEndTime()));
+        if (request.getStartTime() != null && !request.getStartTime().isEmpty()) {
+            booking.setStartTime(LocalTime.parse(request.getStartTime()));
+        }
+        if (request.getEndTime() != null && !request.getEndTime().isEmpty()) {
+            booking.setEndTime(LocalTime.parse(request.getEndTime()));
+        }
+        booking.setStatus(BookingStatus.PENDING);
         bookingRepository.save(booking);
         String statusText = "PENDING";
+        if (booking.getStatus() != null) {
+            statusText = booking.getStatus().name();
+        }
         return new BookingResponse(booking.getId(), statusText);
     }
 }
