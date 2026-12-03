@@ -1,13 +1,12 @@
 package com.example.petcare.calendar;
 
 import com.example.petcare.calendar.dto.BusyDayResponse;
+import com.example.petcare.calendar.dto.EventRequest;
 import com.example.petcare.calendar.dto.EventResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -28,5 +27,12 @@ public class CalendarController {
     public List<EventResponse> getEvents(Authentication authentication, @RequestParam String date) {
         UUID masterId = (UUID) authentication.getPrincipal();
         return calendarService.getEventsByDate(masterId, date);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public void createEvent(Authentication authentication, @RequestBody EventRequest request) {
+        UUID macterId = (UUID) authentication.getPrincipal();
+        calendarService.createEvent(macterId, request);
     }
 }

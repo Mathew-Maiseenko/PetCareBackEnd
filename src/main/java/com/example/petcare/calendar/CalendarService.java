@@ -1,14 +1,20 @@
 package com.example.petcare.calendar;
 
 import com.example.petcare.calendar.dto.BusyDayResponse;
+import com.example.petcare.calendar.dto.EventRequest;
 import com.example.petcare.calendar.dto.EventResponse;
 import com.example.petcare.entity.MasterEvent;
+import com.example.petcare.entity.User;
 import com.example.petcare.repository.MasterEventRepository;
+import com.example.petcare.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +23,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CalendarService {
     private final MasterEventRepository eventRepository;
+    private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
     public List<BusyDayResponse> getBusyDays(UUID masterId, String from, String to) {
@@ -65,5 +72,22 @@ public class CalendarService {
             }
         }
         return result;
+    }
+
+    @Transactional
+    public void createEvent(UUID masterId, EventRequest request) {
+        User master = userRepository.findById(masterId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Master not found"));
+        MasterEvent event = new MasterEvent();
+        event.setMaster(master);
+        event.setDate(LocalDate.parse(request.getDate()));
+        event.setAllDay(request.getAllDay());
+        if (request.getStartTime() != null && !request.getStartTime().isEmpty()) {
+            event.setStartTime(LocalTime.parse(request.getStartTime()));
+        }
+        if (request.getEndTime() != null && !request.getEndTime().isEmpty()) {
+            event.setEndTime(LocalTime.parse(request.getEndTime()));
+        }
+        event.setTitle(request.getTitle());
+        eventRepository.save(event);
     }
 }
