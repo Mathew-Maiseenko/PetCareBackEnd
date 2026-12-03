@@ -1,8 +1,11 @@
 package com.example.petcare.notification;
 
+import com.example.petcare.notification.dto.NotificationResponse;
 import com.example.petcare.notification.dto.UnreadCountResponse;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,5 +21,16 @@ public class NotificationController {
     public UnreadCountResponse getUnreadCount(Authentication authentication) {
         UUID userId = (UUID) authentication.getPrincipal();
         return notificationService.getUnreadCount(userId);
+    }
+
+    @GetMapping
+    public Page<NotificationResponse> getNotifications(
+            Authentication authentication,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        return notificationService.getNotifications(userId, status, page, size);
     }
 }
