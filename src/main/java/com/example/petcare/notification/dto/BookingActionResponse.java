@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public class AcceptBookingResponse {
+public class BookingActionResponse {
     private boolean success;
     private String status;
 }

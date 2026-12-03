@@ -2,7 +2,7 @@ package com.example.petcare.notification;
 
 import com.example.petcare.entity.Booking;
 import com.example.petcare.entity.enums.BookingStatus;
-import com.example.petcare.notification.dto.AcceptBookingResponse;
+import com.example.petcare.notification.dto.BookingActionResponse;
 import com.example.petcare.notification.dto.UnreadCountResponse;
 import com.example.petcare.repository.BookingRepository;
 import com.example.petcare.repository.NotificationRepository;
@@ -51,7 +51,7 @@ public class NotificationService {
     }
 
     @Transactional
-    public AcceptBookingResponse acceptBooking(UUID notificationId, UUID currentUserId) {
+    public BookingActionResponse acceptBooking(UUID notificationId, UUID currentUserId) {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found"));
         if (!notification.getUser().getId().equals(currentUserId)) {
@@ -65,6 +65,24 @@ public class NotificationService {
         bookingRepository.save(booking);
         notification.setRead(true);
         notificationRepository.save(notification);
-        return new AcceptBookingResponse(true, booking.getStatus().name());
+        return new BookingActionResponse(true, booking.getStatus().name());
+    }
+
+    @Transactional
+    public BookingActionResponse rejectBooking(UUID notificationId, UUID currentUserId) {
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found"));
+        if (notification.getUser() == null || !notification.getUser().getId().equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this notification");
+        }
+        Booking booking = notification.getBooking();
+        if (booking == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No booking linked to this notification");
+        }
+        booking.setStatus(BookingStatus.REJECTED);
+        bookingRepository.save(booking);
+        notification.setRead(true);
+        notificationRepository.save(notification);
+        return new BookingActionResponse(true, booking.getStatus().name());
     }
 }

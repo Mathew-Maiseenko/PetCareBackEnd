@@ -2,7 +2,7 @@ package com.example.petcare.notification;
 
 import com.example.petcare.notification.dto.NotificationResponse;
 import com.example.petcare.notification.dto.UnreadCountResponse;
-import com.example.petcare.notification.dto.AcceptBookingResponse;
+import com.example.petcare.notification.dto.BookingActionResponse;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -36,8 +36,14 @@ public class NotificationController {
     }
 
     @PostMapping("/{id}/accept")
-    public AcceptBookingResponse acceptBooking(Authentication authentication, @PathVariable UUID id) {
+    public BookingActionResponse acceptBooking(Authentication authentication, @PathVariable UUID id) {
         UUID userId = (UUID) authentication.getPrincipal();
         return notificationService.acceptBooking(id, userId);
+    }
+
+    @PostMapping("/{id}/reject")
+    public BookingActionResponse rejectBooking(Authentication authentication, @PathVariable UUID id) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        return notificationService.rejectBooking(id, userId);
     }
 }
