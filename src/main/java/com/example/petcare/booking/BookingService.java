@@ -1,0 +1,41 @@
+package com.example.petcare.booking;
+
+import com.example.petcare.booking.dto.BookingRequest;
+import com.example.petcare.booking.dto.BookingResponse;
+import com.example.petcare.entity.Booking;
+import com.example.petcare.entity.User;
+import com.example.petcare.repository.BookingRepository;
+import com.example.petcare.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class BookingService {
+    private final BookingRepository bookingRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public BookingResponse createBooking(UUID ownerId, BookingRequest request) {
+        UUID masterId = UUID.fromString(request.getMasterId());
+        User master = userRepository.findById(masterId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Master not found"));
+        User owner = userRepository.findById(ownerId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Owner not found"));
+        Booking booking = new Booking();
+        booking.setMaster(master);
+        booking.setOwner(owner.getOwnerProfile());
+        booking.setDate(LocalDate.parse(request.getDate()));
+        booking.setAllDay(request.getAllDay());
+        booking.setStartTime(LocalTime.parse(request.getStartTime()));
+        booking.setEndTime(LocalTime.parse(request.getEndTime()));
+        bookingRepository.save(booking);
+        String statusText = "PENDING";
+        return new BookingResponse(booking.getId(), statusText);
+    }
+}
