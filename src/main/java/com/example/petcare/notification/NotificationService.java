@@ -1,6 +1,10 @@
 package com.example.petcare.notification;
 
+import com.example.petcare.entity.Booking;
+import com.example.petcare.entity.enums.BookingStatus;
+import com.example.petcare.notification.dto.AcceptBookingResponse;
 import com.example.petcare.notification.dto.UnreadCountResponse;
+import com.example.petcare.repository.BookingRepository;
 import com.example.petcare.repository.NotificationRepository;
 import com.example.petcare.entity.Notification;
 import com.example.petcare.entity.enums.NotificationStatus;
@@ -19,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class NotificationService {
     private final NotificationRepository notificationRepository;
+    private final BookingRepository bookingRepository;
 
     @Transactional(readOnly = true)
     public UnreadCountResponse getUnreadCount(UUID userId) {
@@ -42,7 +47,24 @@ public class NotificationService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status: " + status);
             }
         }
-
         return notifications.map(NotificationResponse::from);
+    }
+
+    @Transactional
+    public AcceptBookingResponse acceptBooking(UUID notificationId, UUID currentUserId) {
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found"));
+        if (!notification.getUser().getId().equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this notification");
+        }
+        Booking booking = notification.getBooking();
+        if (booking == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No booking linked to this notification");
+        }
+        booking.setStatus(BookingStatus.ACCEPTED);
+        bookingRepository.save(booking);
+        notification.setRead(true);
+        notificationRepository.save(notification);
+        return new AcceptBookingResponse(true, booking.getStatus().name());
     }
 }
