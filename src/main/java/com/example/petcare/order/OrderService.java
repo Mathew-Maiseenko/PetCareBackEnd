@@ -1,11 +1,14 @@
 package com.example.petcare.order;
 
 import com.example.petcare.entity.Booking;
+import com.example.petcare.entity.enums.BookingStatus;
 import com.example.petcare.order.dto.OrderResponse;
 import com.example.petcare.repository.BookingRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +38,7 @@ public class OrderService {
                 if (booking.getDate() != null) {
                     dateStr = booking.getDate().toString();
                 }
-                String statusStr = "RENDING";
+                String statusStr = "PENDING";
                 if (booking.getStatus() != null) {
                     statusStr = booking.getStatus().name();
                 }
