@@ -1,6 +1,7 @@
 package com.example.petcare.calendar;
 
 import com.example.petcare.calendar.dto.BusyDayResponse;
+import com.example.petcare.calendar.dto.EventResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,5 +22,11 @@ public class CalendarController {
     public List<BusyDayResponse> getBusyDays(Authentication authentication, @RequestParam String from, @RequestParam String to) {
         UUID masterId = (UUID) authentication.getPrincipal();
         return calendarService.getBusyDays(masterId, from, to);
+    }
+
+    @GetMapping
+    public List<EventResponse> getEvents(Authentication authentication, @RequestParam String date) {
+        UUID masterId = (UUID) authentication.getPrincipal();
+        return calendarService.getEventsByDate(masterId, date);
     }
 }

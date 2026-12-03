@@ -1,6 +1,7 @@
 package com.example.petcare.calendar;
 
 import com.example.petcare.calendar.dto.BusyDayResponse;
+import com.example.petcare.calendar.dto.EventResponse;
 import com.example.petcare.entity.MasterEvent;
 import com.example.petcare.repository.MasterEventRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,28 @@ public class CalendarService {
                     if (!exists) {
                         result.add(new BusyDayResponse(dateStr));
                     }
+                }
+            }
+        }
+        return result;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EventResponse> getEventsByDate(UUID masterId, String dateStr) {
+        List<EventResponse> result = new ArrayList<>();
+        List<MasterEvent> allEvents = eventRepository.findAll();
+        for (MasterEvent event : allEvents) {
+            if (event.getMaster() != null && event.getMaster().getId().equals(masterId)) {
+                if (event.getDate().toString().equals(dateStr)) {
+                    String startStr = "";
+                    if (event.getStartTime() != null) {
+                        startStr = event.getStartTime().toString();
+                    }
+                    String endStr = "";
+                    if (event.getEndTime() != null) {
+                        endStr = event.getEndTime().toString();
+                    }
+                    result.add(new EventResponse(masterId, dateStr, event.isAllDay(), startStr, endStr, event.getTitle()));
                 }
             }
         }
