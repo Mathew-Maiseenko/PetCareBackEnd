@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class PetController {
     private final PetService petService;
     private final PetActionService petActionService;
+    private final PetBreedService petBreedService;
 
     @GetMapping
     public List<PetResponse> getMyPets(Authentication authentication) {
@@ -53,5 +54,10 @@ public class PetController {
     @GetMapping("/actions")
     public PetActionsResponse getActions() {
         return petActionService.getAvailableActions();
+    }
+
+    @GetMapping("/breeds")
+    public List<PetBreedResponse> getBreeds(@RequestParam(required = false) String query) {
+        return petBreedService.getBreeds(query);
     }
 }
