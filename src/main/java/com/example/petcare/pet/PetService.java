@@ -1,10 +1,12 @@
 package com.example.petcare.pet;
 
 import com.example.petcare.entity.Pet;
+import com.example.petcare.entity.PetOwner;
 import com.example.petcare.entity.enums.UserRole;
+import com.example.petcare.pet.dto.PetCreateResponse;
 import com.example.petcare.pet.dto.PetDetailsResponse;
+import com.example.petcare.pet.dto.PetRequest;
 import com.example.petcare.pet.dto.PetResponse;
-import com.example.petcare.pet.dto.PetUpdateRequest;
 import com.example.petcare.repository.PetRepository;
 import com.example.petcare.repository.UserRepository;
 import com.example.petcare.entity.User;
@@ -47,7 +49,7 @@ public class PetService {
     }
 
     @Transactional
-    public void updatePet(UUID petId, UUID userId, PetUpdateRequest request) {
+    public void updatePet(UUID petId, UUID userId, PetRequest request) {
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet not found"));
         if (pet.getOwner() == null || pet.getOwner().getUserId() == null
@@ -84,5 +86,27 @@ public class PetService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this pet");
         }
         petRepository.delete(pet);
+    }
+
+    @Transactional
+    public PetCreateResponse createPet(UUID userId, PetRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getRole() != UserRole.PET_OWNER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only pet owners can add pets");
+        }
+        PetOwner owner = user.getOwnerProfile();
+        if (owner == null) {
+            owner = PetOwner.builder().user(user).build();
+            user.setOwnerProfile(owner);
+        }
+        Pet pet = Pet.builder().owner(owner).name(request.getName())
+                .breed(request.getBreed() != null ? request.getBreed() : "Неизвестно")
+                .petType(request.getPetType() != null ? request.getPetType() : "Неизвестно")
+                .gender(request.getGender()).age(request.getAge() != null ? request.getAge() : 0)
+                .description(request.getDescription()).isSterilized(request.getIsSterilized() != null ? request.getIsSterilized() : false)
+                .hasVaccination(false).build();
+        petRepository.save(pet);
+        return new PetCreateResponse(pet.getId().toString(), true);
     }
 }

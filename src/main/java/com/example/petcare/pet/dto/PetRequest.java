@@ -8,11 +8,12 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class PetUpdateRequest {
+public class PetRequest {
     private String name;
     private String breed;
     private Gender gender;
     private Integer age;
     private String description;
     private Boolean isSterilized;
+    private String petType;
 }
