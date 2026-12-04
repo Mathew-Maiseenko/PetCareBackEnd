@@ -1,6 +1,8 @@
 package com.example.petcare.pet;
 
+import com.example.petcare.entity.Pet;
 import com.example.petcare.entity.enums.UserRole;
+import com.example.petcare.pet.dto.PetDetailsResponse;
 import com.example.petcare.pet.dto.PetResponse;
 import com.example.petcare.repository.PetRepository;
 import com.example.petcare.repository.UserRepository;
@@ -30,5 +32,16 @@ public class PetService {
         return petRepository.findByOwnerUserId(userId).stream()
                 .map(PetResponse::from)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public PetDetailsResponse getPetDetails(UUID petId, UUID userId) {
+        Pet pet = petRepository.findById(petId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet not found"));
+        if (pet.getOwner() == null || pet.getOwner().getUserId() == null
+                || !pet.getOwner().getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this pet");
+        }
+        return PetDetailsResponse.from(pet);
     }
 }
