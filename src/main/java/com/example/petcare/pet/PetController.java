@@ -1,10 +1,8 @@
 package com.example.petcare.pet;
 
 import com.example.petcare.owner.dto.SuccessResponse;
-import com.example.petcare.pet.dto.PetCreateResponse;
-import com.example.petcare.pet.dto.PetDetailsResponse;
-import com.example.petcare.pet.dto.PetRequest;
-import com.example.petcare.pet.dto.PetResponse;
+import com.example.petcare.pet.dto.*;
+
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class PetController {
     private final PetService petService;
+    private final PetActionService petActionService;
 
     @GetMapping
     public List<PetResponse> getMyPets(Authentication authentication) {
@@ -49,5 +48,10 @@ public class PetController {
     public PetCreateResponse createPet(Authentication authentication, @RequestBody PetRequest request) {
         UUID userId = (UUID) authentication.getPrincipal();
         return petService.createPet(userId, request);
+    }
+
+    @GetMapping("/actions")
+    public PetActionsResponse getActions() {
+        return petActionService.getAvailableActions();
     }
 }
