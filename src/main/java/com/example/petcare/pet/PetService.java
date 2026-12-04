@@ -4,6 +4,7 @@ import com.example.petcare.entity.Pet;
 import com.example.petcare.entity.enums.UserRole;
 import com.example.petcare.pet.dto.PetDetailsResponse;
 import com.example.petcare.pet.dto.PetResponse;
+import com.example.petcare.pet.dto.PetUpdateRequest;
 import com.example.petcare.repository.PetRepository;
 import com.example.petcare.repository.UserRepository;
 import com.example.petcare.entity.User;
@@ -43,5 +44,34 @@ public class PetService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this pet");
         }
         return PetDetailsResponse.from(pet);
+    }
+
+    @Transactional
+    public void updatePet(UUID petId, UUID userId, PetUpdateRequest request) {
+        Pet pet = petRepository.findById(petId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet not found"));
+        if (pet.getOwner() == null || pet.getOwner().getUserId() == null
+                || !pet.getOwner().getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this pet");
+        }
+        if (request.getName() != null) {
+            pet.setName(request.getName().trim());
+        }
+        if (request.getBreed() != null && !request.getBreed().isBlank()) {
+            pet.setBreed(request.getBreed().trim());
+        }
+        if (request.getGender() != null) {
+            pet.setGender(request.getGender());
+        }
+        if (request.getAge() != null) {
+            pet.setAge(request.getAge());
+        }
+        if (request.getDescription() != null) {
+            pet.setDescription(request.getDescription());
+        }
+        if (request.getIsSterilized() != null) {
+            pet.setSterilized(request.getIsSterilized());
+        }
+        petRepository.save(pet);
     }
 }

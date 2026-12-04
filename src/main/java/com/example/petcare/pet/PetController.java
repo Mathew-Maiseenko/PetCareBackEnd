@@ -1,15 +1,15 @@
 package com.example.petcare.pet;
 
+import com.example.petcare.owner.dto.SuccessResponse;
 import com.example.petcare.pet.dto.PetDetailsResponse;
 import com.example.petcare.pet.dto.PetResponse;
 import java.util.List;
 import java.util.UUID;
+
+import com.example.petcare.pet.dto.PetUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/pets")
@@ -27,5 +27,12 @@ public class PetController {
     public PetDetailsResponse getPetDetails(Authentication authentication, @PathVariable UUID id) {
         UUID userId = (UUID) authentication.getPrincipal();
         return petService.getPetDetails(id, userId);
+    }
+
+    @PutMapping("/{id}")
+    public SuccessResponse updatePet(Authentication authentication, @PathVariable UUID id, @RequestBody PetUpdateRequest request) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        petService.updatePet(id, userId, request);
+        return new SuccessResponse(true);
     }
 }
