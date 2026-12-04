@@ -74,4 +74,15 @@ public class PetService {
         }
         petRepository.save(pet);
     }
+
+    @Transactional
+    public void deletePet(UUID petId, UUID userId) {
+        Pet pet = petRepository.findById(petId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet not found"));
+        if (pet.getOwner() == null || pet.getOwner().getUserId() == null
+                || !pet.getOwner().getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this pet");
+        }
+        petRepository.delete(pet);
+    }
 }

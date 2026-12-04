@@ -35,4 +35,11 @@ public class PetController {
         petService.updatePet(id, userId, request);
         return new SuccessResponse(true);
     }
+
+    @DeleteMapping("/{id}")
+    public SuccessResponse deletePet(Authentication authentication, @PathVariable UUID id) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        petService.deletePet(id, userId);
+        return new SuccessResponse(true);
+    }
 }
