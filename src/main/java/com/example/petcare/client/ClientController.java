@@ -1,5 +1,6 @@
 package com.example.petcare.client;
 
+import com.example.petcare.client.dto.ClientPetResponse;
 import com.example.petcare.client.dto.ClientProfileResponse;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -19,5 +20,11 @@ public class ClientController {
     public ClientProfileResponse getClientProfile(Authentication authentication, @PathVariable UUID id) {
         UUID masterId = (UUID) authentication.getPrincipal();
         return clientService.getClientProfile(id, masterId);
+    }
+
+    @GetMapping("/{id}/pet")
+    public ClientPetResponse getClientPet(Authentication authentication, @PathVariable UUID id) {
+        UUID masterId = (UUID) authentication.getPrincipal();
+        return clientService.getClientPet(id, masterId);
     }
 }
