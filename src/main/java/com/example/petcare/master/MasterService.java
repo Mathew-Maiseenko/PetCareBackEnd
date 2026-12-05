@@ -1,9 +1,11 @@
 package com.example.petcare.master;
 
+import com.example.petcare.entity.MasterEvent;
 import com.example.petcare.entity.User;
 import com.example.petcare.master.dto.MasterDetailsResponse;
 import com.example.petcare.master.dto.MasterResponse;
 import com.example.petcare.master.dto.MasterSearchResponse;
+import com.example.petcare.repository.MasterEventRepository;
 import com.example.petcare.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MasterService {
     private final UserRepository userRepository;
+    private final MasterEventRepository eventRepository;
     @Transactional(readOnly = true)
     public List<MasterResponse> getRecommendedMasters() {
         List<MasterResponse> result = new ArrayList<>();
@@ -38,7 +41,7 @@ public class MasterService {
         return result;
     }
 
-    public List<MasterSearchResponse> searchMasters(String query, String role, Integer priceFrom, Integer priceTo, Integer experienceFrom, Integer experienceTo, Boolean education, Boolean contract, String sort) {
+    public List<MasterSearchResponse> searchMasters(String query, String role, Integer priceFrom, Integer priceTo, Integer experienceFrom, Integer experienceTo, Boolean education, Boolean contract, String date, String sort) {
         List<MasterSearchResponse> result = new ArrayList<>();
         List<User> allUsers = userRepository.findAll();
         for (User user : allUsers) {
@@ -64,10 +67,12 @@ public class MasterService {
             else {
                 continue;
             }
+
             String name = user.getName();
             if (user.getHotelProfile() != null) {
                 name = user.getHotelProfile().getHotelName();
             }
+
             String roleText = "";
             if (user.getNurseProfile() != null) {
                 roleText = "зооняня";
@@ -75,6 +80,7 @@ public class MasterService {
             else if (user.getHotelProfile() != null) {
                 roleText = "зоогостиница";
             }
+
             if (query != null && !query.isEmpty()) {
                 String lowerQuery = query.toLowerCase();
                 String lowerName = "";
@@ -115,13 +121,24 @@ public class MasterService {
                 }
             }
 
+            if (date != null && !date.isEmpty()) {
+                List<MasterEvent> masterEvents = eventRepository.findAll();
+                boolean isBusy = false;
+                for (MasterEvent event : masterEvents) {
+                    if (event.getMaster().getId().equals(user.getId())
+                            && event.getDate().toString().equals(date)) {
+                        isBusy = true;
+                        break;
+                    }
+                }
+                if (isBusy) {
+                    continue;
+                }
+            }
             result.add(new MasterSearchResponse(user.getId(), name, user.getAvatar(), user.getRole(), rating, price));
         }
-        if ("price_asc".equals(sort)) {
-            result.sort(Comparator.comparing(MasterSearchResponse::getPrice));
-        }
-        else if ("price_desc".equals(sort)) {
-            result.sort(Comparator.comparing(MasterSearchResponse::getPrice).reversed());
+        if ("popular".equals(sort)) {
+            result.sort(Comparator.comparing(MasterSearchResponse::getRating).reversed().thenComparing(MasterSearchResponse::getPrice));
         }
         else {
             result.sort(Comparator.comparing(MasterSearchResponse::getRating).reversed());
