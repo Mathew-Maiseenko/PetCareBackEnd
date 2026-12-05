@@ -92,4 +92,10 @@ public class PetController {
         petService.updatePetDescription(id, userId, request);
         return new SuccessResponse(true);
     }
+
+    @GetMapping("/{id}/emergency-actions")
+    public List<PetActionResponse> getEmergencyActions(Authentication authentication, @PathVariable UUID id) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        return petService.getPetEmergencyActions(id, userId);
+    }
 }
