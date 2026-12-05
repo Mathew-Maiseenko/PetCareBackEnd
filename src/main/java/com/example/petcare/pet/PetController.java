@@ -78,4 +78,11 @@ public class PetController {
         String imageUrl = avatarStorageService.savePetAvatar(fileId, file);
         return new ImageUploadResponse(imageUrl);
     }
+
+    @PutMapping("/{id}/characteristics")
+    public SuccessResponse updateCharacteristics(Authentication authentication, @PathVariable UUID id, @RequestBody PetCharacteristicsUpdateRequest request) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        petService.updatePetCharacteristics(id, userId, request);
+        return new SuccessResponse(true);
+    }
 }

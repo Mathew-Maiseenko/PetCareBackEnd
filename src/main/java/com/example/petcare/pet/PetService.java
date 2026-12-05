@@ -4,10 +4,7 @@ import com.example.petcare.entity.Pet;
 import com.example.petcare.entity.PetCharacteristic;
 import com.example.petcare.entity.PetOwner;
 import com.example.petcare.entity.enums.UserRole;
-import com.example.petcare.pet.dto.PetCreateResponse;
-import com.example.petcare.pet.dto.PetDetailsResponse;
-import com.example.petcare.pet.dto.PetRequest;
-import com.example.petcare.pet.dto.PetResponse;
+import com.example.petcare.pet.dto.*;
 import com.example.petcare.repository.PetCharacteristicRepository;
 import com.example.petcare.repository.PetRepository;
 import com.example.petcare.repository.UserRepository;
@@ -104,8 +101,8 @@ public class PetService {
             user.setOwnerProfile(owner);
         }
         Pet pet = Pet.builder().owner(owner).name(request.getName()).avatar(request.getAvatar())
-                .breed(request.getBreed() != null ? request.getBreed() : "Неизвестно")
-                .petType(request.getPetType() != null ? request.getPetType() : "Неизвестно")
+                .breed(request.getBreed() != null ? request.getBreed() : "Unknown")
+                .petType(request.getPetType() != null ? request.getPetType() : "Unknown")
                 .gender(request.getGender()).age(request.getAge() != null ? request.getAge() : 0)
                 .description(request.getDescription()).isSterilized(request.getIsSterilized() != null ? request.getIsSterilized() : false)
                 .hasVaccination(false).build();
@@ -115,5 +112,21 @@ public class PetService {
         }
         petRepository.save(pet);
         return new PetCreateResponse(pet.getId().toString(), true);
+    }
+
+    @Transactional
+    public void updatePetCharacteristics(UUID petId, UUID userId, PetCharacteristicsUpdateRequest request) {
+        Pet pet = petRepository.findById(petId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet not found"));
+        if (pet.getOwner() == null || pet.getOwner().getUserId() == null
+                || !pet.getOwner().getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this pet");
+        }
+        pet.getCharacteristics().clear();
+        if (request.getCharacteristics() != null && !request.getCharacteristics().isEmpty()) {
+            List<PetCharacteristic> newChars = petCharacteristicRepository.findAllById(request.getCharacteristics());
+            pet.getCharacteristics().addAll(newChars);
+        }
+        petRepository.save(pet);
     }
 }
