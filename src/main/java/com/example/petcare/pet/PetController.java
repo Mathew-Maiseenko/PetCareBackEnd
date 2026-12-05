@@ -80,9 +80,16 @@ public class PetController {
     }
 
     @PutMapping("/{id}/characteristics")
-    public SuccessResponse updateCharacteristics(Authentication authentication, @PathVariable UUID id, @RequestBody PetCharacteristicsUpdateRequest request) {
+    public SuccessResponse updateCharacteristics(Authentication authentication, @PathVariable UUID id, @RequestBody PetRequest request) {
         UUID userId = (UUID) authentication.getPrincipal();
         petService.updatePetCharacteristics(id, userId, request);
+        return new SuccessResponse(true);
+    }
+
+    @PutMapping("/{id}/description")
+    public SuccessResponse updateDescription(Authentication authentication, @PathVariable UUID id, @RequestBody PetRequest request) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        petService.updatePetDescription(id, userId, request);
         return new SuccessResponse(true);
     }
 }

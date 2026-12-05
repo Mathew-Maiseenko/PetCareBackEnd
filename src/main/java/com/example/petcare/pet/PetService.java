@@ -115,7 +115,7 @@ public class PetService {
     }
 
     @Transactional
-    public void updatePetCharacteristics(UUID petId, UUID userId, PetCharacteristicsUpdateRequest request) {
+    public void updatePetCharacteristics(UUID petId, UUID userId, PetRequest request) {
         Pet pet = petRepository.findById(petId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet not found"));
         if (pet.getOwner() == null || pet.getOwner().getUserId() == null
@@ -126,6 +126,20 @@ public class PetService {
         if (request.getCharacteristics() != null && !request.getCharacteristics().isEmpty()) {
             List<PetCharacteristic> newChars = petCharacteristicRepository.findAllById(request.getCharacteristics());
             pet.getCharacteristics().addAll(newChars);
+        }
+        petRepository.save(pet);
+    }
+
+    @Transactional
+    public void updatePetDescription(UUID petId, UUID userId, PetRequest request) {
+        Pet pet = petRepository.findById(petId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet not found"));
+        if (pet.getOwner() == null || pet.getOwner().getUserId() == null
+                || !pet.getOwner().getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this pet");
+        }
+        if (request.getDescription() != null) {
+            pet.setDescription(request.getDescription().trim());
         }
         petRepository.save(pet);
     }
