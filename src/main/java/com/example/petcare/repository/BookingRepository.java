@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     List<Booking> findByMasterIdAndStatus(UUID masterId, BookingStatus status);
+
+    List<Booking> findByOwner_UserIdAndStatus(UUID userId, BookingStatus status);
 }

@@ -38,6 +38,10 @@ public class Reviews {
     @JoinColumn(name = "master_id")
     private User master;
 
+    @ManyToOne
+    @JoinColumn(name = "booking_id")
+    private Booking booking;
+
     private Integer rating;
 
     @Column(columnDefinition = "TEXT")

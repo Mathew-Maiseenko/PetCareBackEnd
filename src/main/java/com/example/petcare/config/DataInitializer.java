@@ -1,13 +1,18 @@
 package com.example.petcare.config;
 
+import com.example.petcare.entity.Booking;
 import com.example.petcare.entity.Pet;
 import com.example.petcare.entity.PetOwner;
 import com.example.petcare.entity.User;
 import com.example.petcare.entity.ZooHotel;
 import com.example.petcare.entity.ZooNurse;
+import com.example.petcare.entity.enums.BookingStatus;
 import com.example.petcare.entity.enums.UserRole;
+import com.example.petcare.repository.BookingRepository;
 import com.example.petcare.repository.UserRepository;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -19,6 +24,7 @@ import org.springframework.stereotype.Component;
 public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;
+    private final BookingRepository bookingRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -30,6 +36,7 @@ public class DataInitializer implements CommandLineRunner {
         createOwner();
         createNurse();
         createHotel();
+        createServiceReviewDemoFlow();
     }
 
     private void createOwner() {
@@ -98,5 +105,68 @@ public class DataInitializer implements CommandLineRunner {
                 .build();
         user.setHotelProfile(hotel);
         userRepository.save(user);
+    }
+
+    private void createServiceReviewDemoFlow() {
+        String password = passwordEncoder.encode("Test1234!");
+
+        User ownerUser = User.builder()
+                .telephone("79990001122")
+                .country("Россия")
+                .name("Анна")
+                .password(password)
+                .role(UserRole.PET_OWNER)
+                .build();
+
+        PetOwner owner = PetOwner.builder().user(ownerUser).build();
+        Pet pet = Pet.builder()
+                .owner(owner)
+                .petType("Собака")
+                .breed("Шпиц")
+                .age(2)
+                .hasVaccination(true)
+                .build();
+        owner.getPets().add(pet);
+        ownerUser.setOwnerProfile(owner);
+        userRepository.save(ownerUser);
+
+        User nurseUser = User.builder()
+                .telephone("79990003344")
+                .country("Россия")
+                .name("Елена")
+                .avatar("https://i.pravatar.cc/150?img=25")
+                .password(password)
+                .role(UserRole.ZOO_NURSE)
+                .build();
+
+        ZooNurse nurse = ZooNurse.builder()
+                .user(nurseUser)
+                .experienceYears(3)
+                .price(BigDecimal.valueOf(1800))
+                .hasEducation(true)
+                .description("Забочусь о питомцах, выгул и кормление по режиму.")
+                .city("Москва")
+                .rating(BigDecimal.valueOf(4.9))
+                .reviewsCount(12)
+                .services(List.of("Выгул", "Кормление", "Ночёвка"))
+                .build();
+        nurseUser.setNurseProfile(nurse);
+        userRepository.save(nurseUser);
+
+        Booking booking = Booking.builder()
+                .master(nurseUser)
+                .owner(owner)
+                .pet(pet)
+                .nurse(nurse)
+                .serviceType("Выгул")
+                .date(LocalDate.now().minusDays(3))
+                .allDay(false)
+                .startTime(LocalTime.of(10, 0))
+                .endTime(LocalTime.of(12, 0))
+                .status(BookingStatus.COMPLETED)
+                .totalPrice(BigDecimal.valueOf(3600))
+                .reviewDismissed(false)
+                .build();
+        bookingRepository.save(booking);
     }
 }
