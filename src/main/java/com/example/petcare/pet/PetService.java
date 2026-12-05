@@ -1,12 +1,14 @@
 package com.example.petcare.pet;
 
 import com.example.petcare.entity.Pet;
+import com.example.petcare.entity.PetCharacteristic;
 import com.example.petcare.entity.PetOwner;
 import com.example.petcare.entity.enums.UserRole;
 import com.example.petcare.pet.dto.PetCreateResponse;
 import com.example.petcare.pet.dto.PetDetailsResponse;
 import com.example.petcare.pet.dto.PetRequest;
 import com.example.petcare.pet.dto.PetResponse;
+import com.example.petcare.repository.PetCharacteristicRepository;
 import com.example.petcare.repository.PetRepository;
 import com.example.petcare.repository.UserRepository;
 import com.example.petcare.entity.User;
@@ -24,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class PetService {
     private final PetRepository petRepository;
     private final UserRepository userRepository;
+    private final PetCharacteristicRepository petCharacteristicRepository;
 
     @Transactional(readOnly = true)
     public List<PetResponse> getMyPets(UUID userId) {
@@ -100,12 +103,16 @@ public class PetService {
             owner = PetOwner.builder().user(user).build();
             user.setOwnerProfile(owner);
         }
-        Pet pet = Pet.builder().owner(owner).name(request.getName())
+        Pet pet = Pet.builder().owner(owner).name(request.getName()).avatar(request.getAvatar())
                 .breed(request.getBreed() != null ? request.getBreed() : "Неизвестно")
                 .petType(request.getPetType() != null ? request.getPetType() : "Неизвестно")
                 .gender(request.getGender()).age(request.getAge() != null ? request.getAge() : 0)
                 .description(request.getDescription()).isSterilized(request.getIsSterilized() != null ? request.getIsSterilized() : false)
                 .hasVaccination(false).build();
+        if (request.getCharacteristics() != null && !request.getCharacteristics().isEmpty()) {
+            List<PetCharacteristic> chars = petCharacteristicRepository.findAllById(request.getCharacteristics());
+            pet.setCharacteristics(chars);
+        }
         petRepository.save(pet);
         return new PetCreateResponse(pet.getId().toString(), true);
     }
