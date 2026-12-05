@@ -45,4 +45,17 @@ public class AvatarStorageService {
         }
         return file;
     }
+
+    public String savePetAvatar(UUID petId, MultipartFile file) {
+        String filename = "pet_" + petId + ".jpg";
+        Path target = avatarsDir.resolve(filename);
+        try {
+            Files.createDirectories(avatarsDir);
+            Files.deleteIfExists(target);
+            file.transferTo(target);
+        } catch (IOException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot save pet avatar");
+        }
+        return "/api/files/avatars/" + filename;
+    }
 }

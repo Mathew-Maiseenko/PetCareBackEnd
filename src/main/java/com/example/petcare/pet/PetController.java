@@ -5,10 +5,14 @@ import com.example.petcare.pet.dto.*;
 
 import java.util.List;
 import java.util.UUID;
+
+import com.example.petcare.profile.AvatarStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/pets")
@@ -18,6 +22,7 @@ public class PetController {
     private final PetActionService petActionService;
     private final PetBreedService petBreedService;
     private final PetCharacteristicService petCharacteristicService;
+    private final AvatarStorageService avatarStorageService;
 
     @GetMapping
     public List<PetResponse> getMyPets(Authentication authentication) {
@@ -65,5 +70,12 @@ public class PetController {
     @GetMapping("/characteristics")
     public List<PetCharacteristicResponse> getCharacteristics() {
         return petCharacteristicService.getAllCharacteristics();
+    }
+
+    @PostMapping(value = "/upload-avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ImageUploadResponse uploadAvatar(@RequestParam("file") MultipartFile file, @RequestParam(value = "petId", required = false) UUID petId) {
+        UUID fileId = petId != null ? petId : UUID.randomUUID();
+        String imageUrl = avatarStorageService.savePetAvatar(fileId, file);
+        return new ImageUploadResponse(imageUrl);
     }
 }
