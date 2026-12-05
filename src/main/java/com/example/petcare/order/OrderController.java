@@ -19,8 +19,8 @@ public class OrderController {
     private final OrderService orderService;
 
     @GetMapping
-    public List<OrderResponse> getOrders(Authentication authentication, @RequestParam(required = false) String status) {
+    public List<OrderResponse> getOrders(Authentication authentication) {
         UUID masterId = (UUID) authentication.getPrincipal();
-        return orderService.getMasterOrders(masterId, status);
+        return orderService.getMasterOrders(masterId);
     }
 }
