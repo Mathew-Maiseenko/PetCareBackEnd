@@ -17,6 +17,7 @@ public class PetController {
     private final PetService petService;
     private final PetActionService petActionService;
     private final PetBreedService petBreedService;
+    private final PetCharacteristicService petCharacteristicService;
 
     @GetMapping
     public List<PetResponse> getMyPets(Authentication authentication) {
@@ -59,5 +60,10 @@ public class PetController {
     @GetMapping("/breeds")
     public List<PetBreedResponse> getBreeds(@RequestParam(required = false) String query) {
         return petBreedService.getBreeds(query);
+    }
+
+    @GetMapping("/characteristics")
+    public List<PetCharacteristicResponse> getCharacteristics() {
+        return petCharacteristicService.getAllCharacteristics();
     }
 }
