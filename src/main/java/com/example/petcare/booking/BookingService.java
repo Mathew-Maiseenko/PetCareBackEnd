@@ -6,6 +6,7 @@ import com.example.petcare.entity.Booking;
 import com.example.petcare.entity.Notification;
 import com.example.petcare.entity.User;
 import com.example.petcare.entity.enums.BookingStatus;
+import com.example.petcare.entity.enums.NotificationStatus;
 import com.example.petcare.repository.BookingRepository;
 import com.example.petcare.repository.NotificationRepository;
 import com.example.petcare.repository.UserRepository;
@@ -50,6 +51,8 @@ public class BookingService {
         notification.setStartTime(booking.getStartTime());
         notification.setEndTime(booking.getEndTime());
         notification.setRead(false);
+        notification.setStatus(NotificationStatus.NEW);
+        notification.setTitle("Новая заявка на услугу");
         notificationRepository.save(notification);
         String statusText = "PENDING";
         if (booking.getStatus() != null) {

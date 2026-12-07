@@ -2,6 +2,7 @@ package com.example.petcare.notification.dto;
 
 import com.example.petcare.entity.Notification;
 import java.time.format.DateTimeFormatter;
+import com.example.petcare.entity.User;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -11,6 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class NotificationResponse {
     private String id;
+    private String clientId;
     private String name;
     private String avatar;
     private String date;
@@ -22,10 +24,23 @@ public class NotificationResponse {
         NotificationResponse response = new NotificationResponse();
         response.setId(notification.getId().toString());
 
-        if (notification.getUser() != null) {
-            response.setName(notification.getUser().getName() != null ? notification.getUser().getName()
-                    : notification.getUser().getTelephone());
-            response.setAvatar(notification.getUser().getAvatar());
+        User ownerUser = null;
+        if (notification.getBooking() != null && notification.getBooking().getOwner() != null) {
+            ownerUser = notification.getBooking().getOwner().getUser();
+        }
+
+        if (ownerUser != null) {
+            response.setClientId(ownerUser.getId().toString());
+        }
+
+        User displayUser = (ownerUser != null) ? ownerUser : notification.getUser();
+        if (displayUser != null) {
+            String displayName = displayUser.getName();
+            if (displayName == null || displayName.isBlank()) {
+                displayName = displayUser.getTelephone();
+            }
+            response.setName(displayName);
+            response.setAvatar(displayUser.getAvatar());
         }
 
         if (notification.getDate() != null) {

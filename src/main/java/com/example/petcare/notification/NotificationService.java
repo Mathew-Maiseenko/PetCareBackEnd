@@ -64,6 +64,7 @@ public class NotificationService {
         booking.setStatus(BookingStatus.ACCEPTED);
         bookingRepository.save(booking);
         notification.setRead(true);
+        notification.setStatus(NotificationStatus.OLDER);
         notificationRepository.save(notification);
         return new BookingActionResponse(true, booking.getStatus().name());
     }
@@ -82,6 +83,7 @@ public class NotificationService {
         booking.setStatus(BookingStatus.REJECTED);
         bookingRepository.save(booking);
         notification.setRead(true);
+        notification.setStatus(NotificationStatus.OLDER);
         notificationRepository.save(notification);
         return new BookingActionResponse(true, booking.getStatus().name());
     }
