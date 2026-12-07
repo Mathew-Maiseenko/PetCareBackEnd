@@ -1,5 +1,6 @@
 package com.example.petcare.favorite;
 
+import com.example.petcare.favorite.dto.FavoriteRequest;
 import com.example.petcare.favorite.dto.FavoriteResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -20,10 +21,9 @@ public class FavoriteController {
         return favoriteService.getUserFavorites(userId);
     }
     @PostMapping
-    public void addFavorite(Authentication authentication, @RequestBody Map<String, String> body) {
+    public void addFavorite(Authentication authentication, @RequestBody FavoriteRequest request) {
         UUID userId = (UUID) authentication.getPrincipal();
-        UUID masterId = UUID.fromString(body.get("masterId"));
-        favoriteService.addFavorite(userId, masterId);
+        favoriteService.addFavorite(userId, request.getMasterId());
     }
 
     @DeleteMapping("/{masterId}")
