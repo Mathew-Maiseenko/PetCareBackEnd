@@ -43,7 +43,7 @@ public class BlockedService {
 
     @Transactional
     public void blockUser(UUID userId, UUID blockedId) {
-        User blockedUser = userRepository.findById(blockedId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));;
+        User blockedUser = userRepository.findById(blockedId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         User blocker = userRepository.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Blocker not found"));
         String blockerRole = blocker.getRole().getJsonValue();
         String blockedRole = blockedUser.getRole().getJsonValue();

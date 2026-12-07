@@ -1,5 +1,6 @@
 package com.example.petcare.blocked;
 
+import com.example.petcare.blocked.dto.BlockRequest;
 import com.example.petcare.blocked.dto.BlockedResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -20,10 +21,9 @@ public class BlockedController {
         return blockedService.getBlockedUsers(userId);
     }
     @PostMapping
-    public void blockUser(Authentication authentication, @RequestBody Map<String, String> body) {
+    public void blockUser(Authentication authentication, @RequestBody BlockRequest request) {
         UUID userId = (UUID) authentication.getPrincipal();
-        UUID blockedId = UUID.fromString(body.get("blockedId"));
-        blockedService.blockUser(userId, blockedId);
+        blockedService.blockUser(userId, request.getBlockedId());
     }
 
     @DeleteMapping("/{blockedId}")
