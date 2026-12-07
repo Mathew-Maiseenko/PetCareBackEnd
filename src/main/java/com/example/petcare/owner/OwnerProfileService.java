@@ -3,6 +3,7 @@ package com.example.petcare.owner;
 import com.example.petcare.entity.User;
 import com.example.petcare.entity.enums.UserRole;
 import com.example.petcare.owner.dto.OwnerProfileResponse;
+import com.example.petcare.owner.dto.OwnerProfileUpdateRequest;
 import com.example.petcare.profile.AvatarStorageService;
 import com.example.petcare.repository.UserRepository;
 import java.util.UUID;
@@ -12,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-import com.example.petcare.owner.dto.OwnerProfileUpdateRequest;
 
 @Service
 @RequiredArgsConstructor
