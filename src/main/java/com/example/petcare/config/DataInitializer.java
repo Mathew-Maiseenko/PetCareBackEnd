@@ -1,6 +1,8 @@
 package com.example.petcare.config;
 
+import com.example.petcare.entity.Banner;
 import com.example.petcare.entity.Booking;
+import com.example.petcare.entity.MasterEvent;
 import com.example.petcare.entity.Pet;
 import com.example.petcare.entity.PetOwner;
 import com.example.petcare.entity.User;
@@ -8,7 +10,9 @@ import com.example.petcare.entity.ZooHotel;
 import com.example.petcare.entity.ZooNurse;
 import com.example.petcare.entity.enums.BookingStatus;
 import com.example.petcare.entity.enums.UserRole;
+import com.example.petcare.repository.BannerRepository;
 import com.example.petcare.repository.BookingRepository;
+import com.example.petcare.repository.MasterEventRepository;
 import com.example.petcare.repository.UserRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,6 +30,8 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final BookingRepository bookingRepository;
     private final PasswordEncoder passwordEncoder;
+    private final BannerRepository bannerRepository;
+    private final MasterEventRepository eventRepository;
 
     @Override
     public void run(String... args) {
@@ -37,6 +43,8 @@ public class DataInitializer implements CommandLineRunner {
         createNurse();
         createHotel();
         createServiceReviewDemoFlow();
+        createBanners();
+        createEvents();
     }
 
     private void createOwner() {
@@ -168,5 +176,46 @@ public class DataInitializer implements CommandLineRunner {
                 .reviewDismissed(false)
                 .build();
         bookingRepository.save(booking);
+    }
+
+    private void createBanners() {
+        if (bannerRepository.count() == 0) {
+            bannerRepository.save(Banner.builder()
+                    .imageUrl("banner2.jpg")
+                    .isActive(true)
+                    .build());
+            bannerRepository.save(Banner.builder()
+                    .imageUrl("banner.jpg")
+                    .isActive(true)
+                    .build());
+            bannerRepository.save(Banner.builder()
+                    .imageUrl("banner3.jpg")
+                    .isActive(true)
+                    .build());
+        }
+    }
+
+    private void createEvents() {
+        if (eventRepository.count() > 0) {
+            return;
+        }
+        User nurse = userRepository.findByTelephone("79997654321").orElseThrow();
+        MasterEvent event1 = new MasterEvent();
+        event1.setMaster(nurse);
+        event1.setDate(LocalDate.parse("2026-12-15"));
+        event1.setTitle("Выгул собаки");
+        event1.setAllDay(false);
+        event1.setStartTime(LocalTime.parse("10:00"));
+        event1.setEndTime(LocalTime.parse("12:00"));
+        eventRepository.save(event1);
+
+        MasterEvent event2 = new MasterEvent();
+        event2.setMaster(nurse);
+        event2.setDate(LocalDate.parse("2026-12-17"));
+        event2.setTitle("Кормление");
+        event2.setAllDay(false);
+        event2.setStartTime(LocalTime.parse("14:00"));
+        event2.setEndTime(LocalTime.parse("15:00"));
+        eventRepository.save(event2);
     }
 }

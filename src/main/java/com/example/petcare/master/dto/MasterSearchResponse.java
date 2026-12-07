@@ -1,0 +1,19 @@
+package com.example.petcare.master.dto;
+
+import com.example.petcare.entity.enums.UserRole;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+@Getter
+@AllArgsConstructor
+public class MasterSearchResponse {
+    private UUID id;
+    private String name;
+    private String avatar;
+    private UserRole role;
+    private BigDecimal rating;
+    private BigDecimal price;
+}
