@@ -3,9 +3,11 @@ package com.example.petcare.booking;
 import com.example.petcare.booking.dto.BookingRequest;
 import com.example.petcare.booking.dto.BookingResponse;
 import com.example.petcare.entity.Booking;
+import com.example.petcare.entity.Notification;
 import com.example.petcare.entity.User;
 import com.example.petcare.entity.enums.BookingStatus;
 import com.example.petcare.repository.BookingRepository;
+import com.example.petcare.repository.NotificationRepository;
 import com.example.petcare.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,7 +24,7 @@ import java.util.UUID;
 public class BookingService {
     private final BookingRepository bookingRepository;
     private final UserRepository userRepository;
-
+    private final NotificationRepository notificationRepository;
     @Transactional
     public BookingResponse createBooking(UUID ownerId, BookingRequest request) {
         UUID masterId = UUID.fromString(request.getMasterId());
@@ -41,6 +43,14 @@ public class BookingService {
         }
         booking.setStatus(BookingStatus.PENDING);
         bookingRepository.save(booking);
+        Notification notification = new Notification();
+        notification.setUser(master);
+        notification.setBooking(booking);
+        notification.setDate(booking.getDate());
+        notification.setStartTime(booking.getStartTime());
+        notification.setEndTime(booking.getEndTime());
+        notification.setRead(false);
+        notificationRepository.save(notification);
         String statusText = "PENDING";
         if (booking.getStatus() != null) {
             statusText = booking.getStatus().name();
