@@ -67,7 +67,7 @@ public class CalendarService {
                     if (event.getEndTime() != null) {
                         endStr = event.getEndTime().toString();
                     }
-                    result.add(new EventResponse(masterId, dateStr, event.isAllDay(), startStr, endStr, event.getTitle()));
+                    result.add(new EventResponse(event.getId(), dateStr, event.isAllDay(), startStr, endStr, event.getTitle()));
                 }
             }
         }

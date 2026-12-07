@@ -32,7 +32,7 @@ public class CalendarController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public void createEvent(Authentication authentication, @RequestBody EventRequest request) {
-        UUID macterId = (UUID) authentication.getPrincipal();
-        calendarService.createEvent(macterId, request);
+        UUID masterId = (UUID) authentication.getPrincipal();
+        calendarService.createEvent(masterId, request);
     }
 }
