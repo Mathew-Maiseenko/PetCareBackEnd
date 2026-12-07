@@ -1,10 +1,12 @@
 package com.example.petcare.notification;
 
 import com.example.petcare.entity.Booking;
+import com.example.petcare.entity.MasterEvent;
 import com.example.petcare.entity.enums.BookingStatus;
 import com.example.petcare.notification.dto.BookingActionResponse;
 import com.example.petcare.notification.dto.UnreadCountResponse;
 import com.example.petcare.repository.BookingRepository;
+import com.example.petcare.repository.MasterEventRepository;
 import com.example.petcare.repository.NotificationRepository;
 import com.example.petcare.entity.Notification;
 import com.example.petcare.entity.enums.NotificationStatus;
@@ -24,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final BookingRepository bookingRepository;
+    private final MasterEventRepository eventRepository;
 
     @Transactional(readOnly = true)
     public UnreadCountResponse getUnreadCount(UUID userId) {
@@ -61,8 +64,23 @@ public class NotificationService {
         if (booking == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No booking linked to this notification");
         }
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Booking is not pending");
+        }
         booking.setStatus(BookingStatus.ACCEPTED);
         bookingRepository.save(booking);
+        MasterEvent event = new MasterEvent();
+        event.setMaster(booking.getMaster());
+        event.setDate(booking.getDate());
+        event.setAllDay(booking.isAllDay());
+        event.setStartTime(booking.getStartTime());
+        event.setEndTime(booking.getEndTime());
+        String clientName = "Клиент";
+        if (booking.getOwner() != null && booking.getOwner().getUser() != null) {
+            clientName = booking.getOwner().getUser().getName();
+        }
+        event.setTitle(clientName);
+        eventRepository.save(event);
         notification.setRead(true);
         notification.setStatus(NotificationStatus.OLDER);
         notificationRepository.save(notification);
