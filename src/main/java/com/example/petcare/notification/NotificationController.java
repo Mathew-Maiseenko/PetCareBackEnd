@@ -3,6 +3,8 @@ package com.example.petcare.notification;
 import com.example.petcare.notification.dto.NotificationResponse;
 import com.example.petcare.notification.dto.UnreadCountResponse;
 import com.example.petcare.notification.dto.BookingActionResponse;
+
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,7 +27,7 @@ public class NotificationController {
     }
 
     @GetMapping
-    public Page<NotificationResponse> getNotifications(
+    public List<NotificationResponse> getNotifications(
             Authentication authentication,
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,

@@ -11,6 +11,8 @@ import com.example.petcare.repository.NotificationRepository;
 import com.example.petcare.entity.Notification;
 import com.example.petcare.entity.enums.NotificationStatus;
 import com.example.petcare.notification.dto.NotificationResponse;
+
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -35,7 +37,7 @@ public class NotificationService {
     }
 
     @Transactional(readOnly = true)
-    public Page<NotificationResponse> getNotifications(UUID userId, String status, int page, int size) {
+    public List<NotificationResponse> getNotifications(UUID userId, String status, int page, int size) {
         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         Page<Notification> notifications;
@@ -50,7 +52,7 @@ public class NotificationService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status: " + status);
             }
         }
-        return notifications.map(NotificationResponse::from);
+        return notifications.map(NotificationResponse::from).getContent();
     }
 
     @Transactional
