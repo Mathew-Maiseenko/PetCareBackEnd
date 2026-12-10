@@ -25,13 +25,14 @@ public class DataInitializer implements CommandLineRunner {
     private final BannerRepository bannerRepository;
     private final MasterEventRepository eventRepository;
     private final ReviewsRepository reviewsRepository;
+    private final PetActionRepository petActionRepository;
 
     @Override
     public void run(String... args) {
         if (userRepository.count() > 0) {
             return;
         }
-
+        initPetActions();
         createOwner();
         createNurse();
         createHotel();
@@ -43,6 +44,19 @@ public class DataInitializer implements CommandLineRunner {
         User hotel = userRepository.findByTelephone("375291234567").orElseThrow();
         updateMasterRating(nurse);
         updateMasterRating(hotel);
+    }
+
+    private void initPetActions() {
+        if (petActionRepository.count() == 0) {
+            List<PetAction> actions = List.of(
+                    PetAction.builder().title("связаться с хозяином питомца").build(),
+                    PetAction.builder().title("доставить в вет клинику").build(),
+                    PetAction.builder().title("вызвать ветврача на дом").build(),
+                    PetAction.builder().title("дать лекарство").build(),
+                    PetAction.builder().title("решить самостоятельно").build()
+            );
+            petActionRepository.saveAll(actions);
+        }
     }
 
     private void createOwner() {
