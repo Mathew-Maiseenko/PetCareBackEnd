@@ -10,6 +10,7 @@ import java.util.UUID;
 public class ReviewItemResponse {
     private UUID id;
     private String authorName;
+    private String authorAvatar;
     private Integer rating;
     private String text;
 }

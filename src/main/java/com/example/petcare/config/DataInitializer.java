@@ -1,20 +1,12 @@
 package com.example.petcare.config;
 
-import com.example.petcare.entity.Banner;
-import com.example.petcare.entity.Booking;
-import com.example.petcare.entity.MasterEvent;
-import com.example.petcare.entity.Pet;
-import com.example.petcare.entity.PetOwner;
-import com.example.petcare.entity.User;
-import com.example.petcare.entity.ZooHotel;
-import com.example.petcare.entity.ZooNurse;
+import com.example.petcare.entity.*;
 import com.example.petcare.entity.enums.BookingStatus;
 import com.example.petcare.entity.enums.UserRole;
-import com.example.petcare.repository.BannerRepository;
-import com.example.petcare.repository.BookingRepository;
-import com.example.petcare.repository.MasterEventRepository;
-import com.example.petcare.repository.UserRepository;
+import com.example.petcare.repository.*;
+
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -32,6 +24,7 @@ public class DataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final BannerRepository bannerRepository;
     private final MasterEventRepository eventRepository;
+    private final ReviewsRepository reviewsRepository;
 
     @Override
     public void run(String... args) {
@@ -45,6 +38,11 @@ public class DataInitializer implements CommandLineRunner {
         createServiceReviewDemoFlow();
         createBanners();
         createEvents();
+        createReviews();
+        User nurse = userRepository.findByTelephone("79997654321").orElseThrow();
+        User hotel = userRepository.findByTelephone("375291234567").orElseThrow();
+        updateMasterRating(nurse);
+        updateMasterRating(hotel);
     }
 
     private void createOwner() {
@@ -84,8 +82,8 @@ public class DataInitializer implements CommandLineRunner {
                 .hasEducation(true)
                 .description("Забочусь о питомцах, выгул и кормление по режиму.")
                 .city("Москва")
-                .rating(BigDecimal.valueOf(4.8))
-                .reviewsCount(12)
+                .rating(BigDecimal.ZERO)
+                .reviewsCount(0)
                 .services(List.of("Выгул", "Кормление", "Ночёвка"))
                 .build();
         user.setNurseProfile(nurse);
@@ -108,8 +106,8 @@ public class DataInitializer implements CommandLineRunner {
                 .price(BigDecimal.valueOf(2000))
                 .description("Передержка с заботой и ежедневными прогулками.")
                 .city("Минск")
-                .rating(BigDecimal.valueOf(4.5))
-                .reviewsCount(8)
+                .rating(BigDecimal.ZERO)
+                .reviewsCount(0)
                 .build();
         user.setHotelProfile(hotel);
         userRepository.save(user);
@@ -122,6 +120,7 @@ public class DataInitializer implements CommandLineRunner {
                 .telephone("79990001122")
                 .country("Россия")
                 .name("Анна")
+                .avatar("https://i.pravatar.cc/150?img=9")
                 .password(password)
                 .role(UserRole.PET_OWNER)
                 .build();
@@ -154,8 +153,8 @@ public class DataInitializer implements CommandLineRunner {
                 .hasEducation(true)
                 .description("Забочусь о питомцах, выгул и кормление по режиму.")
                 .city("Москва")
-                .rating(BigDecimal.valueOf(4.9))
-                .reviewsCount(12)
+                .rating(BigDecimal.ZERO)
+                .reviewsCount(0)
                 .services(List.of("Выгул", "Кормление", "Ночёвка"))
                 .build();
         nurseUser.setNurseProfile(nurse);
@@ -217,5 +216,43 @@ public class DataInitializer implements CommandLineRunner {
         event2.setStartTime(LocalTime.parse("14:00"));
         event2.setEndTime(LocalTime.parse("15:00"));
         eventRepository.save(event2);
+    }
+
+    private void createReviews() {
+        if (reviewsRepository.count() > 0) {
+            return;
+        }
+        User owner = userRepository.findByTelephone("79991234567").orElseThrow();
+        User anna = userRepository.findByTelephone("79990001122").orElseThrow();
+        User nurse = userRepository.findByTelephone("79997654321").orElseThrow();
+        User hotel = userRepository.findByTelephone("375291234567").orElseThrow();
+        reviewsRepository.save(Reviews.builder().author(owner).master(nurse).rating(5).text("Отличный специалист!").build());
+        reviewsRepository.save(Reviews.builder().author(anna).master(nurse).rating(5).text("Хорошо погулял с собакой.").build());
+        reviewsRepository.save(Reviews.builder().author(owner).master(hotel).rating(5).text("Лучшая передержка!").build());
+        reviewsRepository.save(Reviews.builder().author(anna).master(hotel).rating(4).text("Всё понравилось.").build());
+    }
+
+    private void updateMasterRating(User master) {
+        List<Reviews> allReviews = reviewsRepository.findAll();
+        int sum = 0;
+        int count = 0;
+        for (Reviews review : allReviews) {
+            if (review.getMaster() != null && review.getMaster().getId().equals(master.getId())) {
+                sum += review.getRating();
+                count++;
+            }
+        }
+        if (count > 0) {
+            BigDecimal newRating = BigDecimal.valueOf(sum).divide(BigDecimal.valueOf(count), 1, RoundingMode.HALF_UP);
+            if (master.getNurseProfile() != null) {
+                master.getNurseProfile().setRating(newRating);
+                master.getNurseProfile().setReviewsCount(count);
+            }
+            else if (master.getHotelProfile() != null) {
+                master.getHotelProfile().setRating(newRating);
+                master.getHotelProfile().setReviewsCount(count);
+            }
+            userRepository.save(master);
+        }
     }
 }
