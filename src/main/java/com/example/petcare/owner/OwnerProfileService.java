@@ -51,4 +51,24 @@ public class OwnerProfileService {
         }
         userRepository.save(user);
     }
+
+    @Transactional
+    public void updateOwnerProfileJson(UUID userId, OwnerProfileUpdateRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getRole() != UserRole.PET_OWNER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access is only for pet owners");
+        }
+        if (request.getName() != null && !request.getName().isBlank()) {
+            user.setName(request.getName().trim());
+        }
+        if (request.getPhone() != null && !request.getPhone().isBlank()) {
+            user.setTelephone(request.getPhone().trim());
+        }
+        if (request.getAvatar() != null && !request.getAvatar().isBlank()) {
+            user.setAvatar(request.getAvatar().trim());
+        }
+
+        userRepository.save(user);
+    }
 }
