@@ -19,8 +19,8 @@ public class MasterController {
         return masterService.getRecommendedMasters();
     }
     @GetMapping
-    public List<MasterSearchResponse> search(@RequestParam(required = false) String query, @RequestParam(required = false) String role, @RequestParam(required = false) Integer priceFrom, @RequestParam(required = false) Integer priceTo, @RequestParam(required = false) Integer experienceFrom, @RequestParam(required = false) Integer experienceTo, @RequestParam(required = false) Boolean education, @RequestParam(required = false) String sort, @RequestParam(required = false) String date, @RequestParam(required = false) Boolean contract) {
-        return masterService.searchMasters(query, role, priceFrom, priceTo, experienceFrom, experienceTo, education, contract, date, sort);
+    public List<MasterSearchResponse> search(@RequestParam(required = false) String query, @RequestParam(required = false) String role, @RequestParam(required = false) Integer priceFrom, @RequestParam(required = false) Integer priceTo, @RequestParam(required = false) Integer experienceFrom, @RequestParam(required = false) Integer experienceTo, @RequestParam(required = false) Boolean education, @RequestParam(required = false) String sort, @RequestParam(required = false) String date, @RequestParam(required = false) Boolean contract, @RequestParam(required = false) String city) {
+        return masterService.searchMasters(query, role, priceFrom, priceTo, experienceFrom, experienceTo, education, contract, date, sort, city);
     }
     @GetMapping("/{id}")
     public MasterDetailsResponse getMasterDetails(@PathVariable UUID id) {
