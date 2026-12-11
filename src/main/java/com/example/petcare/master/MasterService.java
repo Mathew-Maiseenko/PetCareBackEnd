@@ -41,7 +41,7 @@ public class MasterService {
         return result;
     }
 
-    public List<MasterSearchResponse> searchMasters(String query, String role, Integer priceFrom, Integer priceTo, Integer experienceFrom, Integer experienceTo, Boolean education, Boolean contract, String date, String sort) {
+    public List<MasterSearchResponse> searchMasters(String query, String role, Integer priceFrom, Integer priceTo, Integer experienceFrom, Integer experienceTo, Boolean education, Boolean contract, String date, String sort, String city) {
         List<MasterSearchResponse> result = new ArrayList<>();
         List<User> allUsers = userRepository.findAll();
         for (User user : allUsers) {
@@ -117,6 +117,29 @@ public class MasterService {
                     continue;
                 }
                 if (!worksByContract.equals(contract)) {
+                    continue;
+                }
+            }
+
+            if (city != null && !city.isEmpty()) {
+                String[] cities = city.split(",");
+                boolean cityMatches = false;
+                String masterCity = null;
+                if (user.getNurseProfile() != null) {
+                    masterCity = user.getNurseProfile().getCity();
+                }
+                else if (user.getHotelProfile() != null) {
+                    masterCity = user.getHotelProfile().getCity();
+                }
+                if (masterCity != null) {
+                    for (String c : cities) {
+                        if (masterCity.contains(c.trim())) {
+                            cityMatches = true;
+                            break;
+                        }
+                    }
+                }
+                if (!cityMatches) {
                     continue;
                 }
             }

@@ -1,14 +1,13 @@
 package com.example.petcare.pet;
 
-import com.example.petcare.entity.Pet;
-import com.example.petcare.entity.PetCharacteristic;
-import com.example.petcare.entity.PetOwner;
+import com.example.petcare.entity.*;
 import com.example.petcare.entity.enums.UserRole;
 import com.example.petcare.pet.dto.*;
+import com.example.petcare.repository.PetActionRepository;
 import com.example.petcare.repository.PetCharacteristicRepository;
 import com.example.petcare.repository.PetRepository;
 import com.example.petcare.repository.UserRepository;
-import com.example.petcare.entity.User;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -24,6 +23,7 @@ public class PetService {
     private final PetRepository petRepository;
     private final UserRepository userRepository;
     private final PetCharacteristicRepository petCharacteristicRepository;
+    private final PetActionRepository petActionRepository;
 
     @Transactional(readOnly = true)
     public List<PetResponse> getMyPets(UUID userId) {
@@ -71,8 +71,18 @@ public class PetService {
         if (request.getDescription() != null) {
             pet.setDescription(request.getDescription());
         }
+        if (request.getPetType() != null && !request.getPetType().isBlank()) {
+            pet.setPetType(request.getPetType().trim());
+        }
         if (request.getIsSterilized() != null) {
             pet.setSterilized(request.getIsSterilized());
+        }
+        if (request.getCharacteristics() != null) {
+            pet.getEmergencyActions().clear();
+            if (!request.getCharacteristics().isEmpty()) {
+                List<PetAction> newActions = petActionRepository.findAllById(request.getCharacteristics());
+                pet.getEmergencyActions().addAll(newActions);
+            }
         }
         petRepository.save(pet);
     }
