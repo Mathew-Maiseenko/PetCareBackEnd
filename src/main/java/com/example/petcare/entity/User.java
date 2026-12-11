@@ -37,9 +37,6 @@ public class User {
     @Column(nullable = false, unique = true)
     private String telephone;
 
-    @Column(nullable = false)
-    private String country;
-
     @Column
     private String name;
 

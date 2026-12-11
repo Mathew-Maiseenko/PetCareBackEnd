@@ -13,7 +13,6 @@ public class AuthUserResponse {
     private UUID id;
     private UserRole role;
     private String phone;
-    private String country;
     private String name;
     private String hotelName;
 
@@ -23,7 +22,6 @@ public class AuthUserResponse {
                 user.getId(),
                 user.getRole(),
                 user.getTelephone(),
-                user.getCountry(),
                 user.getName(),
                 hotelName
         );

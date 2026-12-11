@@ -13,7 +13,6 @@ import com.example.petcare.entity.enums.UserRole;
 import com.example.petcare.repository.UserRepository;
 import com.example.petcare.security.JwtService;
 import java.math.BigDecimal;
-import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,16 +25,13 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class AuthService {
 
-    private static final Set<String> ALLOWED_COUNTRIES = Set.of("Россия", "Беларусь");
-
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        String phone = validatePhone(request.getPhone(), request.getCountry());
-        validateCountry(request.getCountry());
+        String phone = validatePhone(request.getPhone());
 
         if (userRepository.existsByTelephone(phone)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "User with this phone already exists");
@@ -43,7 +39,6 @@ public class AuthService {
 
         User user = User.builder()
                 .telephone(phone)
-                .country(request.getCountry())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(request.getRole())
                 .build();
@@ -154,25 +149,13 @@ public class AuthService {
         return new AuthResponse(token, AuthUserResponse.from(user));
     }
 
-    private void validateCountry(String country) {
-        if (country == null || !ALLOWED_COUNTRIES.contains(country)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "country must be Россия or Беларусь");
-        }
-    }
-
-    private String validatePhone(String phone, String country) {
+    private String validatePhone(String phone) {
         String digits = normalizePhone(phone);
         if (digits.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "phone is required");
         }
-        if ("Беларусь".equals(country)) {
-            if (digits.length() != 12 || !digits.startsWith("375")) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Belarus phone");
-            }
-        } else {
-            if (digits.length() != 11 || !digits.startsWith("7")) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Russia phone");
-            }
+        if (digits.length() != 12 || !digits.startsWith("375")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Belarus phone");
         }
         return digits;
     }

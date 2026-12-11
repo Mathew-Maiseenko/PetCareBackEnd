@@ -49,8 +49,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private void createOwner() {
         User user = User.builder()
-                .telephone("79991234567")
-                .country("Россия")
+                .telephone("375291234501")
                 .name("Andrei")
                 .password(passwordEncoder.encode("Test1234!"))
                 .role(UserRole.PET_OWNER)
@@ -70,9 +69,9 @@ public class DataInitializer implements CommandLineRunner {
 
     private void createNurse() {
         User user = User.builder()
-                .telephone("79997654321")
-                .country("Россия")
+                .telephone("375291765432")
                 .name("Mathew")
+                .avatar("https://i.pravatar.cc/150?img=25")
                 .password(passwordEncoder.encode("Test1234!"))
                 .role(UserRole.ZOO_NURSE)
                 .build();
@@ -95,7 +94,6 @@ public class DataInitializer implements CommandLineRunner {
     private void createHotel() {
         User user = User.builder()
                 .telephone("375291234567")
-                .country("Беларусь")
                 .password(passwordEncoder.encode("Test1234!"))
                 .role(UserRole.ZOO_HOTEL)
                 .build();
@@ -119,8 +117,7 @@ public class DataInitializer implements CommandLineRunner {
         String password = passwordEncoder.encode("Test1234!");
 
         User ownerUser = User.builder()
-                .telephone("79990001122")
-                .country("Россия")
+                .telephone("375331122334")
                 .name("Анна")
                 .password(password)
                 .role(UserRole.PET_OWNER)
@@ -139,8 +136,7 @@ public class DataInitializer implements CommandLineRunner {
         userRepository.save(ownerUser);
 
         User nurseUser = User.builder()
-                .telephone("79990003344")
-                .country("Россия")
+                .telephone("375441122335")
                 .name("Елена")
                 .avatar("https://i.pravatar.cc/150?img=25")
                 .password(password)
@@ -199,7 +195,7 @@ public class DataInitializer implements CommandLineRunner {
         if (eventRepository.count() > 0) {
             return;
         }
-        User nurse = userRepository.findByTelephone("79997654321").orElseThrow();
+        User nurse = userRepository.findByTelephone("375291765432").orElseThrow();
         MasterEvent event1 = new MasterEvent();
         event1.setMaster(nurse);
         event1.setDate(LocalDate.parse("2026-12-15"));

@@ -19,7 +19,6 @@ public class ProfileResponse {
 
     private UserRole role;
     private String phone;
-    private String country;
 
     private String name;
     private String firstName;
@@ -44,7 +43,6 @@ public class ProfileResponse {
         ProfileResponse response = new ProfileResponse();
         response.setRole(user.getRole());
         response.setPhone(user.getTelephone());
-        response.setCountry(user.getCountry());
         response.setAvatarUri(user.getAvatar());
         String birthDate = user.getBirthDate() != null ? user.getBirthDate() : "";
         response.setBirthDate(birthDate);

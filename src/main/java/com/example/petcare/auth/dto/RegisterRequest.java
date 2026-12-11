@@ -21,9 +21,6 @@ public class RegisterRequest {
     private String phone;
 
     @NotBlank
-    private String country;
-
-    @NotBlank
     private String password;
 
     private String name;

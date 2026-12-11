@@ -42,7 +42,7 @@ public class ProfileService {
         }
 
         String firstName = requireText(request.getFirstName(), "firstName");
-        String phone = validatePhone(request.getPhone(), user.getCountry());
+        String phone = validatePhone(request.getPhone());
 
         userRepository.findByTelephone(phone).ifPresent(other -> {
             if (!other.getId().equals(userId)) {
@@ -104,19 +104,13 @@ public class ProfileService {
         return ProfileResponse.from(user);
     }
 
-    private String validatePhone(String phone, String country) {
+    private String validatePhone(String phone) {
         String digits = normalizePhone(phone);
         if (digits.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "phone is required");
         }
-        if ("Беларусь".equals(country)) {
-            if (digits.length() != 12 || !digits.startsWith("375")) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Belarus phone");
-            }
-        } else {
-            if (digits.length() != 11 || !digits.startsWith("7")) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Russia phone");
-            }
+        if (digits.length() != 12 || !digits.startsWith("375")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Belarus phone");
         }
         return digits;
     }
