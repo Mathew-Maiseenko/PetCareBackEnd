@@ -52,7 +52,11 @@ public class BookingService {
         notification.setEndTime(booking.getEndTime());
         notification.setRead(false);
         notification.setStatus(NotificationStatus.NEW);
-        notification.setTitle("Новая заявка на услугу");
+        String clientName = owner.getName();
+        if (clientName == null || clientName.isEmpty()) {
+            clientName = "Клиент";
+        }
+        notification.setTitle(clientName);
         notificationRepository.save(notification);
         String statusText = "PENDING";
         if (booking.getStatus() != null) {
