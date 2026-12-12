@@ -1,8 +1,10 @@
 package com.example.petcare.favorite;
 
+import com.example.petcare.entity.BlockedUser;
 import com.example.petcare.entity.Favorite;
 import com.example.petcare.entity.User;
 import com.example.petcare.favorite.dto.FavoriteResponse;
+import com.example.petcare.repository.BlockedUserRepository;
 import com.example.petcare.repository.FavoriteRepository;
 import com.example.petcare.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -21,6 +23,7 @@ import java.util.UUID;
 public class FavoriteService {
     private final FavoriteRepository favoriteRepository;
     private final UserRepository userRepository;
+    private final BlockedUserRepository blockedUserRepository;
     @Transactional(readOnly = true)
     public List<FavoriteResponse> getUserFavorites(UUID userId) {
         List<FavoriteResponse> result = new ArrayList<>();
@@ -51,6 +54,12 @@ public class FavoriteService {
         String masterRole = master.getRole().getJsonValue();
         if (!masterRole.equals("pet_nurse") && !masterRole.equals("pet_hotel")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Favorites can only contain masters");
+        }
+        List<BlockedUser> allBlocked = blockedUserRepository.findAll();
+        for (BlockedUser blockedUser : allBlocked) {
+            if (blockedUser.getBlocker().getId().equals(userId) && blockedUser.getBlocked().getId().equals(masterId)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot add blocked user to favorites");
+            }
         }
         Favorite favorite = new Favorite();
         favorite.setUser(owner);

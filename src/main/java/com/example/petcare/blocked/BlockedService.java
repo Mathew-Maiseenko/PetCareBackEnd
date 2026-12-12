@@ -3,8 +3,10 @@ package com.example.petcare.blocked;
 import com.example.petcare.banner.dto.BannerResponse;
 import com.example.petcare.blocked.dto.BlockedResponse;
 import com.example.petcare.entity.BlockedUser;
+import com.example.petcare.entity.Favorite;
 import com.example.petcare.entity.User;
 import com.example.petcare.repository.BlockedUserRepository;
+import com.example.petcare.repository.FavoriteRepository;
 import com.example.petcare.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,7 @@ import java.util.UUID;
 public class BlockedService {
     private final BlockedUserRepository blockedUserRepository;
     private final UserRepository userRepository;
+    private final FavoriteRepository favoriteRepository;
     @Transactional(readOnly = true)
     public List<BlockedResponse> getBlockedUsers(UUID userId) {
         List<BlockedResponse> result = new ArrayList<>();
@@ -52,6 +55,12 @@ public class BlockedService {
         }
         if ((blockerRole.equals("pet_nurse") || blockerRole.equals("pet_hotel")) && (blockedRole.equals("pet_nurse") || blockedRole.equals("pet_hotel"))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Master cannot block another Master");
+        }
+        List<Favorite> allFavorites = favoriteRepository.findAll();
+        for (Favorite favorite : allFavorites) {
+            if (favorite.getUser().getId().equals(userId) && favorite.getMaster().getId().equals(blockedId)) {
+                favoriteRepository.delete(favorite);
+            }
         }
         BlockedUser block = new BlockedUser();
         block.setBlocker(blocker);
