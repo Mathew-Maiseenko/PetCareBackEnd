@@ -40,7 +40,7 @@ public class DataInitializer implements CommandLineRunner {
         createBanners();
         createEvents();
         createReviews();
-        User nurse = userRepository.findByTelephone("79997654321").orElseThrow();
+        User nurse = userRepository.findByTelephone("375291765432").orElseThrow();
         User hotel = userRepository.findByTelephone("375291234567").orElseThrow();
         updateMasterRating(nurse);
         updateMasterRating(hotel);
@@ -91,7 +91,7 @@ public class DataInitializer implements CommandLineRunner {
         ZooNurse nurse = ZooNurse.builder()
                 .user(user)
                 .experienceYears(2)
-                .price(BigDecimal.valueOf(1500))
+                .price(BigDecimal.valueOf(15))
                 .hasEducation(true)
                 .description("Забочусь о питомцах, выгул и кормление по режиму.")
                 .city("Москва")
@@ -115,7 +115,7 @@ public class DataInitializer implements CommandLineRunner {
                 .hotelName("Лапки Отель")
                 .address("г. Минск, ул. Примерная, 10")
                 .worksByContract(true)
-                .price(BigDecimal.valueOf(2000))
+                .price(BigDecimal.valueOf(20))
                 .description("Передержка с заботой и ежедневными прогулками.")
                 .city("Минск")
                 .rating(BigDecimal.ZERO)
@@ -159,7 +159,7 @@ public class DataInitializer implements CommandLineRunner {
         ZooNurse nurse = ZooNurse.builder()
                 .user(nurseUser)
                 .experienceYears(3)
-                .price(BigDecimal.valueOf(1800))
+                .price(BigDecimal.valueOf(18))
                 .hasEducation(true)
                 .description("Забочусь о питомцах, выгул и кормление по режиму.")
                 .city("Москва")
@@ -232,9 +232,9 @@ public class DataInitializer implements CommandLineRunner {
         if (reviewsRepository.count() > 0) {
             return;
         }
-        User owner = userRepository.findByTelephone("79991234567").orElseThrow();
-        User anna = userRepository.findByTelephone("79990001122").orElseThrow();
-        User nurse = userRepository.findByTelephone("79997654321").orElseThrow();
+        User owner = userRepository.findByTelephone("375291234501").orElseThrow();
+        User anna = userRepository.findByTelephone("375331122334").orElseThrow();
+        User nurse = userRepository.findByTelephone("375291765432").orElseThrow();
         User hotel = userRepository.findByTelephone("375291234567").orElseThrow();
         reviewsRepository.save(Reviews.builder().author(owner).master(nurse).rating(5).text("Отличный специалист!").build());
         reviewsRepository.save(Reviews.builder().author(anna).master(nurse).rating(5).text("Хорошо погулял с собакой.").build());
