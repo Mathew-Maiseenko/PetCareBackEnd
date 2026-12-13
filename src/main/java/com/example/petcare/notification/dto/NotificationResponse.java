@@ -19,6 +19,7 @@ public class NotificationResponse {
     private String startTime;
     private String endTime;
     private String status;
+    private String bookingStatus;
 
     public static NotificationResponse from(Notification notification) {
         NotificationResponse response = new NotificationResponse();
@@ -57,6 +58,12 @@ public class NotificationResponse {
             response.setStatus(notification.getStatus().name().toLowerCase());
         } else {
             response.setStatus(notification.isRead() ? "older" : "new");
+        }
+
+        if (notification.getBooking() != null && notification.getBooking().getStatus() != null) {
+            response.setBookingStatus(notification.getBooking().getStatus().name());
+        } else {
+            response.setBookingStatus("PENDING");
         }
 
         return response;
