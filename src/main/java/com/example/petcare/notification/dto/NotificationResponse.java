@@ -3,6 +3,7 @@ package com.example.petcare.notification.dto;
 import com.example.petcare.entity.Notification;
 import java.time.format.DateTimeFormatter;
 import com.example.petcare.entity.User;
+import com.example.petcare.entity.enums.UserRole;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -25,6 +26,10 @@ public class NotificationResponse {
         NotificationResponse response = new NotificationResponse();
         response.setId(notification.getId().toString());
 
+        User recipient = notification.getUser();
+        boolean isOwnerReceiving = recipient != null && recipient.getRole() == UserRole.PET_OWNER;
+        User displayUser = null;
+
         User ownerUser = null;
         if (notification.getBooking() != null && notification.getBooking().getOwner() != null) {
             ownerUser = notification.getBooking().getOwner().getUser();
@@ -34,7 +39,16 @@ public class NotificationResponse {
             response.setClientId(ownerUser.getId().toString());
         }
 
-        User displayUser = (ownerUser != null) ? ownerUser : notification.getUser();
+        if (notification.getBooking() != null) {
+            if (isOwnerReceiving) {
+                displayUser = notification.getBooking().getMaster();
+            } else {
+                if (notification.getBooking().getOwner() != null) {
+                    displayUser = notification.getBooking().getOwner().getUser();
+                }
+            }
+        }
+
         if (displayUser != null) {
             String displayName = displayUser.getName();
             if (displayName == null || displayName.isBlank()) {

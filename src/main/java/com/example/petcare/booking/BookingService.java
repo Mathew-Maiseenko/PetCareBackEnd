@@ -62,6 +62,21 @@ public class BookingService {
         if (booking.getStatus() != null) {
             statusText = booking.getStatus().name();
         }
+        Notification ownerNotification = new Notification();
+        ownerNotification.setUser(owner);
+        ownerNotification.setBooking(booking);
+        ownerNotification.setDate(booking.getDate());
+        ownerNotification.setStartTime(booking.getStartTime());
+        ownerNotification.setEndTime(booking.getEndTime());
+        ownerNotification.setRead(false);
+        ownerNotification.setStatus(NotificationStatus.NEW);
+
+        String masterName = master.getName();
+        if (masterName == null || masterName.isEmpty()) {
+            masterName = "Исполнитель";
+        }
+        ownerNotification.setTitle(masterName);
+        notificationRepository.save(ownerNotification);
         return new BookingResponse(booking.getId(), statusText);
     }
 }
