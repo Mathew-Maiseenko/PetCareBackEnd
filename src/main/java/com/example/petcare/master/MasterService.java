@@ -175,6 +175,7 @@ public class MasterService {
         String name = user.getName();
         String description = null;
         BigDecimal rating = BigDecimal.ZERO;
+        Integer reviewsCount = 0;
         BigDecimal price = null;
         String city = null;
         List<String> services = null;
@@ -182,6 +183,7 @@ public class MasterService {
             name = user.getName();
             description = user.getNurseProfile().getDescription();
             rating = user.getNurseProfile().getRating();
+            reviewsCount = user.getNurseProfile().getReviewsCount();
             price = user.getNurseProfile().getPrice();
             city = user.getNurseProfile().getCity();
             if (user.getNurseProfile().getServices() != null) {
@@ -192,12 +194,13 @@ public class MasterService {
             name = user.getHotelProfile().getHotelName();
             description = user.getHotelProfile().getDescription();
             rating = user.getHotelProfile().getRating();
+            reviewsCount = user.getHotelProfile().getReviewsCount();
             price = user.getHotelProfile().getPrice();
             city = user.getHotelProfile().getCity();
         }
         else {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User is not a master");
         }
-        return new MasterDetailsResponse(user.getId(), name, user.getAvatar(), user.getRole(), description, rating, price, city, user.getTelephone(), services);
+        return new MasterDetailsResponse(user.getId(), name, user.getAvatar(), user.getRole(), description, rating, reviewsCount, price, city, user.getTelephone(), services);
     }
 }

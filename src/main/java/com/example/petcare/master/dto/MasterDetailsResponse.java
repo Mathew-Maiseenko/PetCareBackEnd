@@ -17,6 +17,7 @@ public class MasterDetailsResponse {
     private UserRole role;
     private String description;
     private BigDecimal rating;
+    private Integer reviewsCount;
     private BigDecimal price;
     private String city;
     private String phone;
