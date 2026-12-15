@@ -176,12 +176,12 @@ public class DataInitializer implements CommandLineRunner {
                 .pet(pet)
                 .nurse(nurse)
                 .serviceType("Выгул")
-                .date(LocalDate.now().minusDays(3))
+                .date(LocalDate.parse("2026-12-23"))
                 .allDay(false)
                 .startTime(LocalTime.of(10, 0))
                 .endTime(LocalTime.of(12, 0))
                 .status(BookingStatus.COMPLETED)
-                .totalPrice(BigDecimal.valueOf(3600))
+                .totalPrice(BigDecimal.valueOf(36))
                 .reviewDismissed(false)
                 .build();
         bookingRepository.save(booking);
@@ -237,6 +237,7 @@ public class DataInitializer implements CommandLineRunner {
         User nurse = userRepository.findByTelephone("375291765432").orElseThrow();
         User hotel = userRepository.findByTelephone("375291234567").orElseThrow();
         reviewsRepository.save(Reviews.builder().author(owner).master(nurse).rating(5).text("Отличный специалист!").build());
+        reviewsRepository.save(Reviews.builder().author(owner).master(nurse).rating(5).text("Огромное спасибо за профессионализм и заботу! Зооняня грамотно выполняет свою работу. К животным отнсится очень хорошо. Очень рекомендую!").build());
         reviewsRepository.save(Reviews.builder().author(anna).master(nurse).rating(5).text("Хорошо погулял с собакой.").build());
         reviewsRepository.save(Reviews.builder().author(owner).master(hotel).rating(5).text("Лучшая передержка!").build());
         reviewsRepository.save(Reviews.builder().author(anna).master(hotel).rating(4).text("Всё понравилось.").build());

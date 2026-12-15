@@ -11,6 +11,9 @@ import com.example.petcare.ownerreview.dto.SubmitServiceReviewRequest;
 import com.example.petcare.repository.BookingRepository;
 import com.example.petcare.repository.ReviewsRepository;
 import com.example.petcare.repository.UserRepository;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
@@ -97,6 +100,7 @@ public class OwnerReviewService {
         if (nurse != null) {
             nurse.setReviewsCount(nurse.getReviewsCount() + 1);
         }
+        updateMasterRating(master);
     }
 
     @Transactional
@@ -151,5 +155,29 @@ public class OwnerReviewService {
                         .atZone(ZoneId.systemDefault())
                         .toInstant()
         );
+    }
+
+    private void updateMasterRating(User master) {
+        List<Reviews> allReviews = reviewsRepository.findAll();
+        int sum = 0;
+        int count = 0;
+        for (Reviews review : allReviews) {
+            if (review.getMaster() != null && review.getMaster().getId().equals(master.getId())) {
+                sum += review.getRating();
+                count++;
+            }
+        }
+        if (count > 0) {
+            BigDecimal newRating = BigDecimal.valueOf(sum).divide(BigDecimal.valueOf(count), 1, RoundingMode.HALF_UP);
+            if (master.getNurseProfile() != null) {
+                master.getNurseProfile().setRating(newRating);
+                master.getNurseProfile().setReviewsCount(count);
+            }
+            else if (master.getHotelProfile() != null) {
+                master.getHotelProfile().setRating(newRating);
+                master.getHotelProfile().setReviewsCount(count);
+            }
+            userRepository.save(master);
+        }
     }
 }
