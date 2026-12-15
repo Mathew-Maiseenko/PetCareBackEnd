@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/clients")
@@ -24,10 +25,11 @@ public class ClientController {
     }
 
     @GetMapping("/{id}/pet")
-    public ClientPetResponse getClientPet(Authentication authentication, @PathVariable UUID id) {
+    public List<ClientPetResponse> getClientPet(Authentication authentication, @PathVariable UUID id) {
         UUID masterId = (UUID) authentication.getPrincipal();
         return clientService.getClientPet(id, masterId);
     }
+
 
     @GetMapping("/{id}/pet/description")
     public ClientPetDescriptionResponse getClientPetDescription(Authentication authentication, @PathVariable UUID id) {

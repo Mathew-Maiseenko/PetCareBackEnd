@@ -4,12 +4,14 @@ import com.example.petcare.client.dto.ClientPetDescriptionResponse;
 import com.example.petcare.client.dto.ClientPetResponse;
 import com.example.petcare.client.dto.ClientProfileResponse;
 import com.example.petcare.entity.Pet;
+import com.example.petcare.entity.PetAction;
 import com.example.petcare.entity.PetCharacteristic;
 import com.example.petcare.entity.User;
 import com.example.petcare.entity.enums.UserRole;
 import com.example.petcare.repository.PetRepository;
 import com.example.petcare.repository.UserRepository;
 
+import java.util.List;
 import java.util.Collections;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -44,29 +46,20 @@ public class ClientService {
     }
 
     @Transactional(readOnly = true)
-    public ClientPetResponse getClientPet(UUID clientId, UUID masterId) {
+    public List<ClientPetResponse> getClientPet(UUID clientId, UUID masterId) {
         User client = userRepository.findById(clientId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client not found"));
 
         if (client.getRole() != UserRole.PET_OWNER) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User is not a pet owner");
         }
-        Pet pet = petRepository.findByOwnerUserId(clientId).stream().findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client has no pets"));
-        ClientPetResponse response = new ClientPetResponse();
-        response.setId(pet.getId().toString());
-        response.setName(pet.getName());
-        response.setBreed(pet.getBreed());
-        response.setGender(pet.getGender() != null ? pet.getGender().name() : null);
-        response.setAge(pet.getAge());
-        response.setSterilized(pet.isSterilized());
-        response.setDescription(pet.getDescription());
-        if (pet.getCharacteristics() != null && !pet.getCharacteristics().isEmpty()) {
-            response.setCharacteristics(pet.getCharacteristics().stream().map(PetCharacteristic::getName).collect(Collectors.toList()));
-        } else {
-            response.setCharacteristics(Collections.emptyList());
+        List<Pet> pets = petRepository.findByOwnerUserId(clientId);
+        if (pets.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Client has no pets");
         }
-        return response;
+        return pets.stream()
+                .map(this::mapToClientPetResponse)
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +79,26 @@ public class ClientService {
         } else {
             response.setCharacteristics(Collections.emptyList());
         }
+        return response;
+    }
+
+    private ClientPetResponse mapToClientPetResponse(Pet pet) {
+        ClientPetResponse response = new ClientPetResponse();
+        response.setId(pet.getId().toString());
+        response.setName(pet.getName());
+        response.setBreed(pet.getBreed());
+        response.setGender(pet.getGender() != null ? pet.getGender().name() : null);
+        response.setType(pet.getPetType());
+        response.setAge(pet.getAge());
+        response.setSterilized(pet.isSterilized());
+        response.setDescription(pet.getDescription());
+        response.setEmergencyActions(
+                pet.getEmergencyActions() != null
+                        ? pet.getEmergencyActions().stream()
+                        .map(PetAction::getTitle)
+                        .collect(Collectors.toList())
+                        : Collections.emptyList()
+        );
         return response;
     }
 }

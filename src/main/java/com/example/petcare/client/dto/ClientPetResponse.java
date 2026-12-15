@@ -17,9 +17,10 @@ public class ClientPetResponse {
     private String id;
     private String name;
     private String breed;
+    private String type;
     private String gender;
     private int age;
     private boolean isSterilized;
     private String description;
-    private List<String> characteristics;
+    private List<String> emergencyActions;
 }
