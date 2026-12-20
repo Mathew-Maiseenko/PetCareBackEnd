@@ -31,13 +31,18 @@ public class MasterService {
         for (User user : allUsers) {
             if (user.getNurseProfile() != null) {
                 BigDecimal rating = user.getNurseProfile().getRating();
-                result.add(new MasterResponse(user.getId(), user.getName(), user.getAvatar(), user.getRole(), rating));
+                if (rating != null && rating.compareTo(BigDecimal.valueOf(4.5)) >= 0) {
+                    result.add(new MasterResponse(user.getId(), user.getName(), user.getAvatar(), user.getRole(), rating));
+                }
             }
             else if (user.getHotelProfile() != null) {
                 BigDecimal rating = user.getHotelProfile().getRating();
-                result.add(new MasterResponse(user.getId(), user.getHotelProfile().getHotelName(), user.getAvatar(), user.getRole(), rating));
+                if (rating != null && rating.compareTo(BigDecimal.valueOf(4.5)) >= 0) {
+                    result.add(new MasterResponse(user.getId(), user.getHotelProfile().getHotelName(), user.getAvatar(), user.getRole(), rating));
+                }
             }
         }
+        result.sort(Comparator.comparing(MasterResponse::getRating).reversed());
         return result;
     }
 
