@@ -3,6 +3,7 @@ package com.example.petcare.busy;
 import com.example.petcare.busy.dto.BusyDayResponse;
 import com.example.petcare.entity.Booking;
 import com.example.petcare.entity.MasterEvent;
+import com.example.petcare.entity.enums.BookingStatus;
 import com.example.petcare.repository.BookingRepository;
 import com.example.petcare.repository.MasterEventRepository;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +47,7 @@ public class BusyDaysService {
         }
         List<Booking> allBookings = bookingRepository.findAll();
         for (Booking booking : allBookings) {
-            if (booking.getMaster() != null && booking.getMaster().getId().equals(masterId)) {
+            if (booking.getMaster() != null && booking.getMaster().getId().equals(masterId) && booking.getStatus() == BookingStatus.PENDING) {
                 String date = booking.getDate().toString();
                 LocalDate eventDate = LocalDate.parse(date);
                 LocalDate fromDate = LocalDate.parse(from);
