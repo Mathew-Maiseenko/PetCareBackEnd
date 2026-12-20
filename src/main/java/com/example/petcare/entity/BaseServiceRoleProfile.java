@@ -1,13 +1,12 @@
 package com.example.petcare.entity;
 
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MappedSuperclass;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -44,8 +43,7 @@ public abstract class BaseServiceRoleProfile {
     private int reviewsCount = 0;
 
     @Builder.Default
-    @ElementCollection
-    @CollectionTable(name = "service_role_profile_services", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(name = "service_name")
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "json")
     private List<String> services = new ArrayList<>();
 }

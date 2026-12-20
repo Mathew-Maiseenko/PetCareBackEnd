@@ -98,6 +98,8 @@ public class ProfileService {
             ZooHotel hotel = user.getHotelProfile();
             hotel.setCity(cityLine);
             hotel.setDescription(fullDescription);
+            hotel.getServices().clear();
+            hotel.getServices().addAll(trimList(request.getServices()));
         }
 
         userRepository.save(user);
