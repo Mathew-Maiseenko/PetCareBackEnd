@@ -56,9 +56,6 @@ public class Booking {
     @JoinColumn(name = "nurse_id")
     private ZooNurse nurse;
 
-    @Column(name = "service_type")
-    private String serviceType;
-
     private LocalDate date;
 
     @Column(name = "all_day")

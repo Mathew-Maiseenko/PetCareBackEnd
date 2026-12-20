@@ -120,6 +120,7 @@ public class DataInitializer implements CommandLineRunner {
                 .city("Минск")
                 .rating(BigDecimal.ZERO)
                 .reviewsCount(0)
+                .services(List.of("Передержка", "Прогулка"))
                 .build();
         user.setHotelProfile(hotel);
         userRepository.save(user);
@@ -175,7 +176,6 @@ public class DataInitializer implements CommandLineRunner {
                 .owner(owner)
                 .pet(pet)
                 .nurse(nurse)
-                .serviceType("Выгул")
                 .date(LocalDate.parse("2026-12-23"))
                 .allDay(false)
                 .startTime(LocalTime.of(10, 0))

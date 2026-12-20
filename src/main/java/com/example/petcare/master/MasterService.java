@@ -202,6 +202,9 @@ public class MasterService {
             reviewsCount = user.getHotelProfile().getReviewsCount();
             price = user.getHotelProfile().getPrice();
             city = user.getHotelProfile().getCity();
+            if (user.getHotelProfile().getServices() != null) {
+                services = new ArrayList<>(user.getHotelProfile().getServices());
+            }
         }
         else {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User is not a master");
