@@ -3,6 +3,7 @@ package com.example.petcare.pet;
 import com.example.petcare.entity.*;
 import com.example.petcare.entity.enums.UserRole;
 import com.example.petcare.pet.dto.*;
+import com.example.petcare.profile.AvatarStorageService;
 import com.example.petcare.repository.PetActionRepository;
 import com.example.petcare.repository.PetCharacteristicRepository;
 import com.example.petcare.repository.PetRepository;
@@ -15,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -24,6 +26,7 @@ public class PetService {
     private final UserRepository userRepository;
     private final PetCharacteristicRepository petCharacteristicRepository;
     private final PetActionRepository petActionRepository;
+    private final AvatarStorageService avatarStorageService;
 
     @Transactional(readOnly = true)
     public List<PetResponse> getMyPets(UUID userId) {
@@ -83,6 +86,9 @@ public class PetService {
                 List<PetAction> newActions = petActionRepository.findAllById(request.getCharacteristics());
                 pet.getEmergencyActions().addAll(newActions);
             }
+        }
+        if (request.getAvatar() != null && !request.getAvatar().isBlank()) {
+            pet.setAvatar(request.getAvatar().trim());
         }
         petRepository.save(pet);
     }
