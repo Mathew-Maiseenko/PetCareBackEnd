@@ -94,7 +94,7 @@ public class DataInitializer implements CommandLineRunner {
                 .price(BigDecimal.valueOf(15))
                 .hasEducation(true)
                 .description("Забочусь о питомцах, выгул и кормление по режиму.")
-                .city("Москва")
+                .city("Минск")
                 .rating(BigDecimal.ZERO)
                 .reviewsCount(0)
                 .services(List.of("Выгул", "Кормление", "Ночёвка"))
@@ -163,7 +163,7 @@ public class DataInitializer implements CommandLineRunner {
                 .price(BigDecimal.valueOf(18))
                 .hasEducation(true)
                 .description("Забочусь о питомцах, выгул и кормление по режиму.")
-                .city("Москва")
+                .city("Минск")
                 .rating(BigDecimal.ZERO)
                 .reviewsCount(0)
                 .services(List.of("Выгул", "Кормление", "Ночёвка"))
@@ -211,7 +211,7 @@ public class DataInitializer implements CommandLineRunner {
         User nurse = userRepository.findByTelephone("375291765432").orElseThrow();
         MasterEvent event1 = new MasterEvent();
         event1.setMaster(nurse);
-        event1.setDate(LocalDate.parse("2026-12-15"));
+        event1.setDate(LocalDate.parse("2026-12-28"));
         event1.setTitle("Выгул собаки");
         event1.setAllDay(false);
         event1.setStartTime(LocalTime.parse("10:00"));
@@ -220,7 +220,7 @@ public class DataInitializer implements CommandLineRunner {
 
         MasterEvent event2 = new MasterEvent();
         event2.setMaster(nurse);
-        event2.setDate(LocalDate.parse("2026-12-17"));
+        event2.setDate(LocalDate.parse("2026-12-24"));
         event2.setTitle("Кормление");
         event2.setAllDay(false);
         event2.setStartTime(LocalTime.parse("14:00"));
