@@ -21,7 +21,6 @@ public class PetController {
     private final PetService petService;
     private final PetActionService petActionService;
     private final PetBreedService petBreedService;
-    private final PetCharacteristicService petCharacteristicService;
     private final AvatarStorageService avatarStorageService;
 
     @GetMapping
@@ -65,25 +64,6 @@ public class PetController {
     @GetMapping("/breeds")
     public List<PetBreedResponse> getBreeds(@RequestParam(required = false) String query) {
         return petBreedService.getBreeds(query);
-    }
-
-    @GetMapping("/characteristics")
-    public List<PetCharacteristicResponse> getCharacteristics() {
-        return petCharacteristicService.getAllCharacteristics();
-    }
-
-    @PostMapping(value = "/upload-avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ImageUploadResponse uploadAvatar(@RequestParam("file") MultipartFile file, @RequestParam(value = "petId", required = false) UUID petId) {
-        UUID fileId = petId != null ? petId : UUID.randomUUID();
-        String imageUrl = avatarStorageService.savePetAvatar(fileId, file);
-        return new ImageUploadResponse(imageUrl);
-    }
-
-    @PutMapping("/{id}/characteristics")
-    public SuccessResponse updateCharacteristics(Authentication authentication, @PathVariable UUID id, @RequestBody PetRequest request) {
-        UUID userId = (UUID) authentication.getPrincipal();
-        petService.updatePetCharacteristics(id, userId, request);
-        return new SuccessResponse(true);
     }
 
     @PutMapping("/{id}/description")

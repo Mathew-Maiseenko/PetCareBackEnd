@@ -24,9 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class PetService {
     private final PetRepository petRepository;
     private final UserRepository userRepository;
-    private final PetCharacteristicRepository petCharacteristicRepository;
     private final PetActionRepository petActionRepository;
-    private final AvatarStorageService avatarStorageService;
 
     @Transactional(readOnly = true)
     public List<PetResponse> getMyPets(UUID userId) {
@@ -122,28 +120,8 @@ public class PetService {
                 .gender(request.getGender()).age(request.getAge() != null ? request.getAge() : 0)
                 .description(request.getDescription()).isSterilized(request.getIsSterilized() != null ? request.getIsSterilized() : false)
                 .hasVaccination(false).build();
-        if (request.getCharacteristics() != null && !request.getCharacteristics().isEmpty()) {
-            List<PetCharacteristic> chars = petCharacteristicRepository.findAllById(request.getCharacteristics());
-            pet.setCharacteristics(chars);
-        }
         petRepository.save(pet);
         return new PetCreateResponse(pet.getId().toString(), true);
-    }
-
-    @Transactional
-    public void updatePetCharacteristics(UUID petId, UUID userId, PetRequest request) {
-        Pet pet = petRepository.findById(petId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pet not found"));
-        if (pet.getOwner() == null || pet.getOwner().getUserId() == null
-                || !pet.getOwner().getUserId().equals(userId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You don't have access to this pet");
-        }
-        pet.getCharacteristics().clear();
-        if (request.getCharacteristics() != null && !request.getCharacteristics().isEmpty()) {
-            List<PetCharacteristic> newChars = petCharacteristicRepository.findAllById(request.getCharacteristics());
-            pet.getCharacteristics().addAll(newChars);
-        }
-        petRepository.save(pet);
     }
 
     @Transactional

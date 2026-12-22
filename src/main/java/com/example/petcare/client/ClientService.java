@@ -74,8 +74,9 @@ public class ClientService {
 
         ClientPetDescriptionResponse response = new ClientPetDescriptionResponse();
         response.setDescription(pet.getDescription() != null ? pet.getDescription() : "");
-        if (pet.getCharacteristics() != null && !pet.getCharacteristics().isEmpty()) {
-            response.setCharacteristics(pet.getCharacteristics().stream().map(PetCharacteristic::getName).collect(Collectors.toList()));
+        if (pet.getEmergencyActions() != null && !pet.getEmergencyActions().isEmpty()) {
+            response.setCharacteristics(pet.getEmergencyActions().stream()
+                            .map(PetAction::getTitle).collect(Collectors.toList()));
         } else {
             response.setCharacteristics(Collections.emptyList());
         }

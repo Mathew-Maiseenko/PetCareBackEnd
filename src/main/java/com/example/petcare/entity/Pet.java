@@ -68,15 +68,6 @@ public class Pet {
     @Builder.Default
     @ManyToMany
     @JoinTable(
-            name = "pet_characteristics",
-            joinColumns = @JoinColumn(name = "pet_id"),
-            inverseJoinColumns = @JoinColumn(name = "characteristic_id")
-    )
-    private List<PetCharacteristic> characteristics = new ArrayList<>();
-
-    @Builder.Default
-    @ManyToMany
-    @JoinTable(
             name = "pet_emergency_actions",
             joinColumns = @JoinColumn(name = "pet_id"),
             inverseJoinColumns = @JoinColumn(name = "action_id")

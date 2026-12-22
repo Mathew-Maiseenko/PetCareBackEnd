@@ -1,6 +1,7 @@
 package com.example.petcare.pet.dto;
 
 import com.example.petcare.entity.Pet;
+import com.example.petcare.entity.PetAction;
 import com.example.petcare.entity.PetCharacteristic;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,7 +23,7 @@ public class PetDetailsResponse {
     private int age;
     private String description;
     private boolean isSterilized;
-    private List<String> characteristics;
+    private List<String> actions;
 
     public static PetDetailsResponse from(Pet pet) {
         PetDetailsResponse response = new PetDetailsResponse();
@@ -34,13 +35,13 @@ public class PetDetailsResponse {
         response.setAge(pet.getAge());
         response.setDescription(pet.getDescription());
         response.setSterilized(pet.isSterilized());
-        if (pet.getCharacteristics() != null && !pet.getCharacteristics().isEmpty()) {
-            List<String> names = pet.getCharacteristics().stream()
-                    .map(PetCharacteristic::getName)
+        if (pet.getEmergencyActions() != null && !pet.getEmergencyActions().isEmpty()) {
+            List<String> actionTitles = pet.getEmergencyActions().stream()
+                    .map(PetAction::getTitle)
                     .collect(Collectors.toList());
-            response.setCharacteristics(names);
+            response.setActions(actionTitles);
         } else {
-            response.setCharacteristics(Collections.emptyList());
+            response.setActions(Collections.emptyList());
         }
         return response;
     }
