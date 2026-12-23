@@ -82,8 +82,8 @@ public class DataInitializer implements CommandLineRunner {
     private void createNurse() {
         User user = User.builder()
                 .telephone("375291765432")
-                .name("Mathew")
-                .avatar("https://i.pravatar.cc/150?img=25")
+                .name("Илья")
+                .avatar("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThLG7WmnGP3rJg9UYcWCSS1_QlzMEJOukxJubMz8BQzg&s=10")
                 .password(passwordEncoder.encode("Test1234!"))
                 .role(UserRole.ZOO_NURSE)
                 .build();

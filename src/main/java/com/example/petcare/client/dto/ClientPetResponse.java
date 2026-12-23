@@ -22,5 +22,6 @@ public class ClientPetResponse {
     private int age;
     private boolean isSterilized;
     private String description;
+    private String avatar;
     private List<String> emergencyActions;
 }

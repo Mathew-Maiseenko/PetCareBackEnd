@@ -1,10 +1,12 @@
 package com.example.petcare.master;
 
+import com.example.petcare.entity.BlockedUser;
 import com.example.petcare.entity.MasterEvent;
 import com.example.petcare.entity.User;
 import com.example.petcare.master.dto.MasterDetailsResponse;
 import com.example.petcare.master.dto.MasterResponse;
 import com.example.petcare.master.dto.MasterSearchResponse;
+import com.example.petcare.repository.BlockedUserRepository;
 import com.example.petcare.repository.MasterEventRepository;
 import com.example.petcare.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,11 +26,23 @@ import java.util.UUID;
 public class MasterService {
     private final UserRepository userRepository;
     private final MasterEventRepository eventRepository;
+    private final BlockedUserRepository blockedUserRepository;
     @Transactional(readOnly = true)
-    public List<MasterResponse> getRecommendedMasters() {
+    public List<MasterResponse> getRecommendedMasters(UUID userId) {
         List<MasterResponse> result = new ArrayList<>();
         List<User> allUsers = userRepository.findAll();
+        List<BlockedUser> allBlocked = blockedUserRepository.findAll();
         for (User user : allUsers) {
+            boolean isBlocked = false;
+            for (BlockedUser blockedUser : allBlocked) {
+                if (blockedUser.getBlocker() != null && blockedUser.getBlocker().getId().equals(userId) && blockedUser.getBlocked() != null && blockedUser.getBlocked().getId().equals(user.getId())) {
+                    isBlocked = true;
+                    break;
+                }
+            }
+            if (isBlocked) {
+                continue;
+            }
             if (user.getNurseProfile() != null) {
                 BigDecimal rating = user.getNurseProfile().getRating();
                 if (rating != null && rating.compareTo(BigDecimal.valueOf(4.5)) >= 0) {
@@ -46,10 +60,21 @@ public class MasterService {
         return result;
     }
 
-    public List<MasterSearchResponse> searchMasters(String query, String role, Integer priceFrom, Integer priceTo, Integer experienceFrom, Integer experienceTo, Boolean education, Boolean contract, String date, String sort, String city) {
+    public List<MasterSearchResponse> searchMasters(UUID userId, String query, String role, Integer priceFrom, Integer priceTo, Integer experienceFrom, Integer experienceTo, Boolean education, Boolean contract, String date, String sort, String city) {
         List<MasterSearchResponse> result = new ArrayList<>();
         List<User> allUsers = userRepository.findAll();
+        List<BlockedUser> allBlocked = blockedUserRepository.findAll();
         for (User user : allUsers) {
+            boolean isBlocked = false;
+            for (BlockedUser blockedUser : allBlocked) {
+                if (blockedUser.getBlocker() != null && blockedUser.getBlocker().getId().equals(userId) && blockedUser.getBlocked() != null && blockedUser.getBlocked().getId().equals(user.getId())) {
+                    isBlocked = true;
+                    break;
+                }
+            }
+            if (isBlocked) {
+                continue;
+            }
             if (role != null && !user.getRole().getJsonValue().equals(role)) {
                 continue;
             }

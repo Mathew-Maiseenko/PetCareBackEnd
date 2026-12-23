@@ -93,6 +93,7 @@ public class ClientService {
         response.setAge(pet.getAge());
         response.setSterilized(pet.isSterilized());
         response.setDescription(pet.getDescription());
+        response.setAvatar(pet.getAvatar());
         response.setEmergencyActions(
                 pet.getEmergencyActions() != null
                         ? pet.getEmergencyActions().stream()
