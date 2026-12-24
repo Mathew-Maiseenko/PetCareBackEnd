@@ -9,6 +9,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class OrderResponse {
     private UUID id;
+    private UUID clientId;
     private String clientName;
     private String clientAvatar;
     private String date;

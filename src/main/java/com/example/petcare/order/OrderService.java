@@ -26,6 +26,10 @@ public class OrderService {
         List<Booking> allBooking = bookingRepository.findAll();
         for (Booking booking : allBooking) {
             if (booking.getMaster() != null && booking.getMaster().getId().equals(masterId)) {
+                UUID clientId = null;
+                if (booking.getOwner() != null) {
+                    clientId = booking.getOwner().getUser().getId();
+                }
 
                 String clientName = "Unknown";
                 String clientAvatar = null;
@@ -53,7 +57,7 @@ public class OrderService {
                 if (booking.getEndTime() != null) {
                     endTimeStr = booking.getEndTime().toString();
                 }
-                result.add(new OrderResponse(booking.getId(), clientName, clientAvatar, dateStr, booking.isAllDay(), startTimeStr, endTimeStr, statusStr));
+                result.add(new OrderResponse(booking.getId(), clientId, clientName, clientAvatar, dateStr, booking.isAllDay(), startTimeStr, endTimeStr, statusStr));
             }
         }
         result.sort(Comparator.comparing(OrderResponse::getDate).reversed());
